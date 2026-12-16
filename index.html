@@ -161,6 +161,8 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .ed label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .ed input,.ed select,.ed textarea{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
 .ed textarea{min-height:76px;resize:vertical;line-height:1.35}
+.ed .two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.ed .two2 select{font-weight:600}
 .ed .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 .ed .sg{background:var(--panel);border:1px solid var(--line);border-left-width:6px;border-radius:12px;padding:12px 14px 14px;margin-bottom:12px}
 .ed .sg .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -406,6 +408,10 @@ var CLASSES=[
 var TYPES={warm:{l:"Warm-up",c:"var(--warm)"},ride:{l:"Cycle",c:"var(--sprint)"},climb:{l:"Cycle",c:"var(--sprint)"},sprint:{l:"Cycle",c:"var(--sprint)"},rec:{l:"Cycle",c:"var(--sprint)"},jump:{l:"Cycle",c:"var(--sprint)"},arms:{l:"Arms",c:"var(--arms)"},band:{l:"Arms",c:"var(--arms)"},abs:{l:"Abs",c:"var(--abs)"},cool:{l:"Cool-down",c:"var(--ride)"}};
 /* Starting cue for a song left blank in the editor, matching the gear chart. */
 var DEFCUE={warm:"Gear 6–9, 85–90 RPM, RPE 3–4",ride:"Gear 10–12, 90 RPM. Add 1 gear each chorus",climb:"Gear 14–17, 65–75 RPM. Add 1 gear each chorus",sprint:"Gear 8–12. 30 s sprints at 100–110 RPM on each chorus",rec:"Gear 6–8, easy spin, water",arms:"Gear 9–11. Verses: 2 counts up, 2 down. Chorus: single count. Rack weights at the end",band:"Gear 9–11. Verses: 2 counts out, 2 back. Chorus: single count. Drape the band back",abs:AB,jump:"Gear 12–15, 2/2 jumps on the chorus, seated on verses",cool:"Gear 6, slow spin 2 min, then stretch off the bike"};
+/* Section dropdown in the editor: five sections, each with a default segment name. */
+var SECTIONS=[["warm","Warm-up"],["cycle","Cycle"],["arms","Arms"],["abs","Abs"],["cool","Cool-down"]];
+function secOf(seg){var t=typeOf(seg);return t==="warm"||t==="cool"||t==="abs"?t:(isKit(t)?"arms":"cycle");}
+function secDefault(sec,eq){return{warm:"Warm-up",cycle:"Flat road",arms:eq==="band"?"Bands: upper body":"Arms: upper body",abs:"Abs",cool:"Cool-down"}[sec];}
 var SEGS=["Warm-up","Flat road","Seated climb","Standing climb","Hill climb","Sprints","Final sprint","Final push","Recovery","Jumps","Abs","Arms 1: biceps","Arms 2: shoulders","Arms 3: triceps + chest","Bands 1: shoulders + upper back (light)","Bands 2: chest (heavy)","Bands 3: back + lats (heavy)","Bands 4: biceps + triceps (light)","Cool-down"];
 function typeOf(s){s=String(s).toLowerCase();if(s.indexOf("arms")===0)return"arms";if(s.indexOf("bands")===0)return"band";if(s.indexOf("abs")===0)return"abs";if(s.indexOf("warm")>-1)return"warm";if(s.indexOf("cool")>-1)return"cool";if(s.indexOf("recovery")>-1)return"rec";if(s.indexOf("sprint")>-1)return"sprint";if(s.indexOf("jump")>-1)return"jump";if(s.indexOf("climb")>-1)return"climb";return"ride";}
 function secs(t){var m=/^\s*≈?\s*(\d{1,2}):([0-5]\d)\s*$/.exec(String(t));return m?(+m[1])*60+(+m[2]):0;}
@@ -662,6 +668,51 @@ function pickApply(c){
   pick=null;viewClass(c.id);
 }
 
+/* ---------- Build a class without Claude: style template + songs from the app's own classes ---------- */
+var PATTERNS={
+classic:["ride","climb","kit","sprint","climb","rec","kit","jump","abs","climb","kit","sprint"],
+rhythm:["ride","jump","ride","kit","climb","rec","ride","abs","jump","climb","kit","sprint"],
+metrics:["ride","climb","sprint","rec","climb","kit","sprint","rec","climb","abs","sprint","kit"],
+beat:["ride","jump","sprint","kit","climb","ride","jump","abs","kit","sprint","climb"],
+hiit:["sprint","rec","sprint","kit","sprint","rec","jump","abs","sprint","rec","kit","sprint"],
+climb:["ride","climb","climb","kit","rec","climb","climb","abs","climb","kit","ride"],
+tour:["ride","ride","climb","sprint","rec","climb","ride","abs","climb","kit","sprint"],
+low:["ride","climb","rec","kit","ride","climb","abs","rec","kit","ride"],
+recovery:["ride","rec","ride","kit","rec","ride","abs","rec","ride"]};
+var GRAB=/\s*(Grab weights in the last 20 s|Pull the (light|heavy) band off the bars (in the last 20 s|at the end)|Keep the heavy band in hand for the next song)\.?/g;
+function localGenerate(){
+  var st=document.getElementById("aist"),mins=draft.aiLen||45,eq=eqOf(draft.raw.eq),sty=draft.aiStyle||"classic";
+  var words=(draft.aiq||"").toLowerCase().split(/[^a-z0-9&$]+/).filter(function(w){return w.length>2&&["and","the","with","lots","music","songs","like","more","some","class"].indexOf(w)<0;});
+  var pool=[];allClasses().forEach(function(c){c.songs.forEach(function(s){var hay=(c.name+" "+c.lib+" "+s.artist+" "+s.title).toLowerCase(),sc=0;words.forEach(function(w){if(hay.indexOf(w)>-1)sc+=2;});pool.push({s:s,sc:sc+Math.random(),key:(s.title+"|"+s.artist).toLowerCase()});});});
+  var used={};
+  function pick(kind,room){
+    var ok=function(t){if(kind==="kit")return eq==="band"?t==="band":(eq==="mix"?t==="arms"||t==="band":t==="arms");if(kind==="climb")return t==="climb";return t===kind;};
+    var c=pool.filter(function(x){return ok(x.s.type)&&!used[x.key]&&(!room||x.s.sec<=room);}).sort(function(a,b){return b.sc-a.sc;});
+    if(!c.length)return null;var x=c[0];used[x.key]=1;return x.s;
+  }
+  var maxKit=eq==="none"||mins<20?0:(mins<=30?2:4),kits=0,useAbs=mins>=30,target=mins*60,out=[],tot=0;
+  var warm=pick("warm"),cool=pick("cool");if(!warm||!cool){st.textContent="Not enough songs to build from. Add a class first.";return;}
+  out.push(warm);tot+=warm.sec;
+  var pat=PATTERNS[sty]||PATTERNS.classic,i=0,guard=0;
+  while(tot+cool.sec<target-90&&guard++<80){
+    var k=pat[i++%pat.length];
+    if(k==="kit"&&kits>=maxKit)continue;if(k==="abs"&&!useAbs)continue;
+    var s=pick(k,target+60-tot-cool.sec);if(!s){if(guard>40)break;continue;}
+    out.push(s);tot+=s.sec;if(k==="kit")kits++;if(k==="abs")useAbs=false;
+  }
+  out.push(cool);
+  var item=EQUIP[eq].k;
+  draft.raw.songs=out.map(function(s,j){
+    var cue=s.cue.replace(GRAB,"").replace(/\s+$/,""),nx=out[j+1];
+    if(nx&&isKit(nx.type)&&item&&eq!=="wrist")cue+=(/[.!]$/.test(cue)?" ":". ")+"Grab "+item.replace(/^your /,"")+" in the last 20 s";
+    return[s.seg,s.title,s.artist,s.len,cue,s.ch||""];
+  });
+  var label=words.length?words.slice(0,3).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join(" "):STYLES[sty].l.replace(/ \(.*\)$/,"");
+  draft.raw.name=label+" "+mins;draft.raw.lib=draft.raw.name;
+  draft.aiNote="Built "+out.length+" songs ("+mmss(draftTotal())+" of music for a "+mins+" minute class) from your classes. Tap Build a different mix for another version, then change anything and save.";
+  drawEdit();
+}
+
 /* ---------- Class editor ---------- */
 function newId(){return "c"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
 function startNew(){
@@ -683,11 +734,13 @@ function viewEdit(id){
 }
 function songCard(s,i,n){
   var t=TYPES[typeOf(s[0])];
-  return '<div class="sg" id="sg'+i+'" style="border-left-color:'+t.c+'"><div class="hd"><b>'+(i+1)+'</b><span class="chip" id="ch'+i+'" style="color:'+t.c+'">'+t.l+'</span><span class="sp"></span>'+
+  var sc=secOf(s[0]);
+  return '<div class="sg" id="sg'+i+'" style="border-left-color:'+t.c+'"><div class="hd"><b>'+(i+1)+'</b><span class="sp"></span>'+
   '<button class="mini" data-act="up" data-i="'+i+'" aria-label="Move song '+(i+1)+' up"'+(i===0?' disabled':'')+'>Up</button>'+
   '<button class="mini" data-act="down" data-i="'+i+'" aria-label="Move song '+(i+1)+' down"'+(i===n-1?' disabled':'')+'>Down</button>'+
   '<button class="mini" data-act="del" data-i="'+i+'" aria-label="Remove song '+(i+1)+'">Remove</button></div>'+
-  '<label for="f'+i+'_0">Segment</label><input id="f'+i+'_0" data-f="'+i+'_0" list="segs" value="'+e(s[0])+'" autocomplete="off">'+
+  '<div class="two2"><div><label for="sec'+i+'">Section</label><select id="sec'+i+'" data-sec="'+i+'" style="color:'+t.c+'">'+SECTIONS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===sc?' selected':'')+'>'+x[1]+'</option>';}).join("")+'</select></div>'+
+  '<div><label for="f'+i+'_0">Segment detail</label><input id="f'+i+'_0" data-f="'+i+'_0" list="segs" value="'+e(s[0])+'" autocomplete="off"></div></div>'+
   '<label for="f'+i+'_1">Song</label><input id="f'+i+'_1" data-f="'+i+'_1" value="'+e(s[1])+'" autocomplete="off">'+
   '<div class="two"><div><label for="f'+i+'_2">Artist</label><input id="f'+i+'_2" data-f="'+i+'_2" value="'+e(s[2])+'" autocomplete="off"></div>'+
   '<div><label for="f'+i+'_3">Length</label><input id="f'+i+'_3" data-f="'+i+'_3" value="'+e(s[3])+'" placeholder="3:30" inputmode="numeric" autocomplete="off"></div></div>'+
@@ -700,8 +753,8 @@ function drawEdit(){
   var title=draft.isNew?"New class":"Edit class";
   app.innerHTML='<form class="ed" id="edf" novalidate><button type="button" class="back" data-act="cancel">‹ Cancel</button>'+
   '<div class="top"><h1>'+title+'</h1><button type="submit" class="sec">Save</button></div>'+
-  (ai&&draft.isNew?'<div class="card"><h2>Describe your class</h2><p>Say what you want and Claude drafts the whole class: songs, segments, gears and cues. You can change anything before saving.</p><label for="aisty">Class style</label><select id="aisty">'+Object.keys(STYLES).map(function(k){return '<option value="'+k+'"'+(k===(draft.aiStyle||"classic")?' selected':'')+'>'+STYLES[k].l+'</option>';}).join("")+'</select><label for="aieq">Equipment</label><select id="aieq">'+eqOptions(eqOf(draft.raw.eq))+'</select><label for="ailen">Class length</label><select id="ailen">'+LENS.map(function(m){return '<option value="'+m+'"'+(m===(draft.aiLen||45)?' selected':'')+'>'+m+' min</option>';}).join("")+'</select><label for="aiq">Your class</label><textarea id="aiq" placeholder="50 minutes of 90s hip-hop, lots of climbs, bands for arms">'+e(draft.aiq||"")+'</textarea>'+
-  '<button type="button" class="sec" style="width:100%;margin-top:10px" data-act="aigen">'+(draft.raw.songs.some(function(x){return x[1];})?'Create again with Claude':'Create with Claude')+'</button><p class="lib" id="aist" role="status">'+e(draft.aiNote||"")+'</p></div>':'')+
+  (draft.isNew?'<div class="card"><h2>Describe your class</h2><p>'+(ai?'Say what you want and Claude drafts the whole class: songs, segments, gears and cues.':'Pick a style, equipment and length, and name the music you like. The app builds the class from the songs in your classes, with gears and cues.')+' You can change anything before saving.</p><label for="aisty">Class style</label><select id="aisty">'+Object.keys(STYLES).map(function(k){return '<option value="'+k+'"'+(k===(draft.aiStyle||"classic")?' selected':'')+'>'+STYLES[k].l+'</option>';}).join("")+'</select><label for="aieq">Equipment</label><select id="aieq">'+eqOptions(eqOf(draft.raw.eq))+'</select><label for="ailen">Class length</label><select id="ailen">'+LENS.map(function(m){return '<option value="'+m+'"'+(m===(draft.aiLen||45)?' selected':'')+'>'+m+' min</option>';}).join("")+'</select><label for="aiq">'+(ai?'Your class':'Music (optional)')+'</label><textarea id="aiq" placeholder="'+(ai?'50 minutes of 90s hip-hop, lots of climbs, bands for arms':'Music you like, e.g. hip-hop, pop-punk, 2000s pop, dance')+'">'+e(draft.aiq||"")+'</textarea>'+
+  '<button type="button" class="sec" style="width:100%;margin-top:10px" data-act="aigen">'+(ai?(draft.raw.songs.some(function(x){return x[1];})?'Create again with Claude':'Create with Claude'):(draft.raw.songs.some(function(x){return x[1];})?'Build a different mix':'Build class'))+'</button><p class="lib" id="aist" role="status">'+e(draft.aiNote||"")+'</p></div>':'')+
   '<div class="card"><label for="nm" style="margin-top:0">Class name</label><input id="nm" data-k="name" value="'+e(r.name)+'" placeholder="Throwback hip-hop" autocomplete="off">'+
   '<label for="eq">Equipment</label><select id="eq" data-k="eq">'+eqOptions(eqOf(r.eq))+'</select>'+
   '<label for="lb">Spotify playlist name</label><input id="lb" data-k="lib" value="'+e(r.lib)+'" autocomplete="off"></div>'+
@@ -709,23 +762,26 @@ function drawEdit(){
   '<datalist id="segs">'+SEGS.map(function(s){return '<option value="'+e(s)+'">';}).join("")+'</datalist>'+
   '<div class="sgs">'+r.songs.map(function(s,i){return songCard(s,i,n);}).join("")+'</div>'+
   '<button type="button" class="ghost add" data-act="add">+ Add song</button>'+
-  '<p class="lib">Segment names set the colour and cue type: start with Arms, Bands or Abs for those songs, or include warm, climb, sprint, jump, recovery or cool. Write resistance as Keiser gears (1–24), like Gear 14–17; other bikes convert automatically. Gear changes play a chime and a spoken prompt at the times you set: +1 to add a gear, -2 to drop two, or a few words like 2:10 stand up. Mark an estimated length with ≈, like ≈3:10. Classes you edit or make are saved in this browser only.</p>'+
+  '<p class="lib">Pick each song\'s section (Warm-up, Cycle, Arms, Abs or Cool-down), then add a detail like Seated climb or Arms: biceps. Write resistance as Keiser gears (1–24), like Gear 14–17; other bikes convert automatically. Gear changes play a chime and a spoken prompt at the times you set: +1 to add a gear, -2 to drop two, or a few words like 2:10 stand up. Mark an estimated length with ≈, like ≈3:10. Classes you edit or make are saved in this browser only.</p>'+
   (draft.err?'<p class="err" role="alert">'+e(draft.err)+'</p>':'')+
   '<button type="submit" class="go save">Save class</button>'+
   (draft.builtin&&draft.edited?'<button type="button" class="sec" style="width:100%;margin-bottom:14px" data-act="reset">Reset to original</button>':'')+
   (draft.custom?'<button type="button" class="sec" style="width:100%;margin-bottom:14px" data-act="delclass">Delete class</button>':'')+
   '</form>'+nav(draft.isNew?"new":"classes");
 }
+function syncSec(i){
+  var v=draft.raw.songs[i][0],ty=TYPES[typeOf(v)],sel=document.getElementById("sec"+i),sg=document.getElementById("sg"+i),cue=document.getElementById("f"+i+"_4");
+  if(sel){sel.value=secOf(v);sel.style.color=ty.c;}if(sg)sg.style.borderLeftColor=ty.c;if(cue)cue.placeholder="Blank uses: "+DEFCUE[typeOf(v)];
+}
 function edInput(t){
   if(t.dataset.k){draft.raw[t.dataset.k]=t.value;return;}
   var p=t.dataset.f.split("_"),i=+p[0],f=+p[1];draft.raw.songs[i][f]=t.value;
-  if(f===0){var ty=TYPES[typeOf(t.value)],ch=document.getElementById("ch"+i),sg=document.getElementById("sg"+i),cue=document.getElementById("f"+i+"_4");
-    ch.textContent=ty.l;ch.style.color=ty.c;sg.style.borderLeftColor=ty.c;cue.placeholder="Blank uses: "+DEFCUE[typeOf(t.value)];}
+  if(f===0)syncSec(i);
   if(f===3){document.getElementById("tt").textContent=mmss(draftTotal());t.classList.toggle("bad",!secs(t.value));}
 }
 function edAct(a,b){
   var s=draft.raw.songs,i=+b.dataset.i;
-  if(a==="aigen"){aiGenerate();return;}
+  if(a==="aigen"){if(ai)aiGenerate();else localGenerate();return;}
   if(a==="add"){var lt=s.length?s[s.length-1][3]:"3:30";s.push(["Flat road","","",secs(lt)?lt.replace("≈",""):"3:30","",""]);drawEdit();var f=document.getElementById("f"+(s.length-1)+"_1");if(f){f.scrollIntoView({block:"center"});f.focus();}return;}
   if(a==="up"&&i>0){s.splice(i-1,0,s.splice(i,1)[0]);drawEdit();focusBtn("up",i-1);return;}
   if(a==="down"&&i<s.length-1){s.splice(i+1,0,s.splice(i,1)[0]);drawEdit();focusBtn("down",i+1);return;}
@@ -961,7 +1017,7 @@ document.addEventListener("click",function(ev){
   var g=b.dataset.go;if(location.hash==="#"+g)route();else location.hash=g;
 });
 document.addEventListener("toggle",function(ev){var d=ev.target;if(d.classList&&d.classList.contains("grp")){try{sessionStorage.setItem("spin.grp."+d.dataset.g,d.open?"open":"shut");}catch(x){}}},true);
-document.addEventListener("change",function(ev){if(ev.target.id==="ailen"&&draft){draft.aiLen=+ev.target.value;return;}if(ev.target.id==="aisty"&&draft){draft.aiStyle=ev.target.value;return;}if(ev.target.id==="aieq"&&draft){draft.raw.eq=ev.target.value;var q=document.getElementById("eq");if(q)q.value=ev.target.value;return;}if(pick&&ev.target.dataset&&ev.target.dataset.pk!==undefined){var k=ev.target.dataset.pk;if(ev.target.checked)pick.sel[k]=1;else delete pick.sel[k];var n=Object.keys(pick.sel).length,el=document.getElementById("pkn");if(el)el.textContent=n?n+" song"+(n>1?"s":"")+" selected.":"Tick the songs to change, or leave them all unticked to rework the whole class.";return;}if(ev.target.id==="bikemax"){var n=parseInt(ev.target.value,10);try{if(n>=5&&n<=200)localStorage.setItem("spin.bikemax",String(n));else localStorage.removeItem("spin.bikemax");}catch(x){}route();return;}if(ev.target.id==="bike"){try{localStorage.setItem("spin.bike",ev.target.value);}catch(x){}route();}});
+document.addEventListener("change",function(ev){if(draft&&ev.target.dataset&&ev.target.dataset.sec!==undefined){var si=+ev.target.dataset.sec,sv=ev.target.value;if(secOf(draft.raw.songs[si][0])!==sv){draft.raw.songs[si][0]=secDefault(sv,draft.raw.eq);document.getElementById("f"+si+"_0").value=draft.raw.songs[si][0];}syncSec(si);return;}if(ev.target.id==="ailen"&&draft){draft.aiLen=+ev.target.value;return;}if(ev.target.id==="aisty"&&draft){draft.aiStyle=ev.target.value;return;}if(ev.target.id==="aieq"&&draft){draft.raw.eq=ev.target.value;var q=document.getElementById("eq");if(q)q.value=ev.target.value;return;}if(pick&&ev.target.dataset&&ev.target.dataset.pk!==undefined){var k=ev.target.dataset.pk;if(ev.target.checked)pick.sel[k]=1;else delete pick.sel[k];var n=Object.keys(pick.sel).length,el=document.getElementById("pkn");if(el)el.textContent=n?n+" song"+(n>1?"s":"")+" selected.":"Tick the songs to change, or leave them all unticked to rework the whole class.";return;}if(ev.target.id==="bikemax"){var n=parseInt(ev.target.value,10);try{if(n>=5&&n<=200)localStorage.setItem("spin.bikemax",String(n));else localStorage.removeItem("spin.bikemax");}catch(x){}route();return;}if(ev.target.id==="bike"){try{localStorage.setItem("spin.bike",ev.target.value);}catch(x){}route();}});
 document.addEventListener("input",function(ev){if(ev.target.id==="aiq"&&draft){draft.aiq=ev.target.value;return;}if(ev.target.id==="pkf"&&pick){pick.fb=ev.target.value;return;}if(draft&&ev.target.closest&&ev.target.closest("#edf")&&(ev.target.dataset.k||ev.target.dataset.f))edInput(ev.target);});
 document.addEventListener("submit",function(ev){if(ev.target.id==="edf"){ev.preventDefault();edSave();}});
 window.addEventListener("hashchange",route);
