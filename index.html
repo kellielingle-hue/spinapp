@@ -99,6 +99,10 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .now .by{color:var(--mute);font-size:16px}
 .clock{font-family:var(--disp);font-weight:700;font-size:112px;line-height:.95;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0 0}
 .cuebig{font-size:21px;line-height:1.35}
+.gc{border-radius:10px;padding:12px 14px;font-family:var(--disp);font-size:30px;letter-spacing:.04em;text-transform:uppercase;text-align:center;font-weight:700;background:var(--panel);border:2px solid var(--ink)}
+.gc.up{border-color:var(--climb);color:var(--climb)}
+.gc.dn{border-color:var(--warm);color:var(--warm)}
+.row .gp{margin-top:4px;font-size:14px;color:var(--climb)}
 .grab{background:var(--arms);color:#14100e;border-radius:10px;padding:10px 14px;font-weight:600;text-align:center}
 .nextup{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:10px}
 .nextup b{color:var(--ink);font-weight:600}
@@ -401,7 +405,7 @@ var BUILT=CLASSES.map(function(c){return{id:String(c.n),name:c.name,eq:c.eq,lib:
 function store(){try{var d=JSON.parse(localStorage.getItem(DKEY)||"null");if(d&&typeof d==="object")return{edits:d.edits||{},custom:Array.isArray(d.custom)?d.custom:[]};}catch(x){}return{edits:{},custom:[]};}
 function saveStore(d){try{localStorage.setItem(DKEY,JSON.stringify({v:1,edits:d.edits,custom:d.custom}));return true;}catch(x){return false;}}
 function prep(raw,extra){
-  var songs=(raw.songs||[]).map(function(a){return{seg:a[0]||"",title:a[1]||"",artist:a[2]||"",len:a[3]||"0:00",sec:secs(a[3]),cue:a[4]||"",type:typeOf(a[0]||"")};}).filter(function(s){return s.sec>0;});
+  var songs=(raw.songs||[]).map(function(a){return{seg:a[0]||"",title:a[1]||"",artist:a[2]||"",len:a[3]||"0:00",sec:secs(a[3]),cue:a[4]||"",ch:a[5]||"",type:typeOf(a[0]||"")};}).filter(function(s){return s.sec>0;});
   var c={id:raw.id,name:raw.name||"Untitled class",eq:raw.eq==="band"?"band":"db",lib:raw.lib||"",songs:songs,raw:raw};
   for(var k in extra)c[k]=extra[k];
   c.total=songs.reduce(function(t,s){return t+s.sec;},0);return c;
@@ -414,7 +418,7 @@ function allClasses(){
   return out;
 }
 function find(id){var a=allClasses();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
-function cloneRaw(r){return{id:r.id,name:r.name,eq:r.eq,lib:r.lib||"",songs:r.songs.map(function(s){return s.slice(0,5);})};}
+function cloneRaw(r){return{id:r.id,name:r.name,eq:r.eq,lib:r.lib||"",songs:r.songs.map(function(s){var a=s.slice(0,6);while(a.length<6)a.push("");return a;})};}
 
 var app=document.getElementById("app");
 var lastKey="spin.last";
@@ -460,7 +464,7 @@ function viewClass(id){
   c.songs.map(function(s,i){
     var t=TYPES[s.type];
     return '<div class="row"><div class="i">'+(i+1)+'</div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span>'+(isKit(s.type)||s.type==="abs"?'<span class="seg">'+e(focusOf(s.seg))+'</span>':'<span class="seg">'+e(s.seg)+'</span>')+'</div>'+
-    '<div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div>'+songLink(s)+'</div></div>';
+    '<div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div>'+(gearEvents(s).length?'<div class="gp">Gear prompts at '+gearEvents(s).map(function(x){return mmss(x.t);}).join(" · ")+'</div>':'')+songLink(s)+'</div></div>';
   }).join("")+nav("classes");
   window.scrollTo(0,0);
 }
@@ -494,7 +498,8 @@ function songCard(s,i,n){
   '<label for="f'+i+'_1">Song</label><input id="f'+i+'_1" data-f="'+i+'_1" value="'+e(s[1])+'" autocomplete="off">'+
   '<div class="two"><div><label for="f'+i+'_2">Artist</label><input id="f'+i+'_2" data-f="'+i+'_2" value="'+e(s[2])+'" autocomplete="off"></div>'+
   '<div><label for="f'+i+'_3">Length</label><input id="f'+i+'_3" data-f="'+i+'_3" value="'+e(s[3])+'" placeholder="3:30" inputmode="numeric" autocomplete="off"></div></div>'+
-  '<label for="f'+i+'_4">Cue</label><textarea id="f'+i+'_4" data-f="'+i+'_4" placeholder="Blank uses: '+e(DEFCUE[typeOf(s[0])])+'">'+e(s[4])+'</textarea></div>';
+  '<label for="f'+i+'_4">Cue</label><textarea id="f'+i+'_4" data-f="'+i+'_4" placeholder="Blank uses: '+e(DEFCUE[typeOf(s[0])])+'">'+e(s[4])+'</textarea>'+
+  '<label for="f'+i+'_5">Gear changes (optional)</label><input id="f'+i+'_5" data-f="'+i+'_5" value="'+e(s[5]||"")+'" placeholder="0:45 +1, 1:40 +2, 2:50 -3" autocomplete="off"></div>';
 }
 function draftTotal(){return draft.raw.songs.reduce(function(t,s){return t+secs(s[3]);},0);}
 function drawEdit(){
@@ -509,7 +514,7 @@ function drawEdit(){
   '<datalist id="segs">'+SEGS.map(function(s){return '<option value="'+e(s)+'">';}).join("")+'</datalist>'+
   r.songs.map(function(s,i){return songCard(s,i,n);}).join("")+
   '<button type="button" class="ghost add" data-act="add">+ Add song</button>'+
-  '<p class="lib">Segment names set the colour and cue type: start with Arms, Bands or Abs for those songs, or include warm, climb, sprint, jump, recovery or cool. Write resistance as Keiser gears (1–24), like Gear 14–17; other bikes convert automatically. Mark an estimated length with ≈, like ≈3:10. Classes you edit or make are saved in this browser only.</p>'+
+  '<p class="lib">Segment names set the colour and cue type: start with Arms, Bands or Abs for those songs, or include warm, climb, sprint, jump, recovery or cool. Write resistance as Keiser gears (1–24), like Gear 14–17; other bikes convert automatically. Gear changes play a chime and a spoken prompt at the times you set: +1 to add a gear, -2 to drop two, or a few words like 2:10 stand up. Mark an estimated length with ≈, like ≈3:10. Classes you edit or make are saved in this browser only.</p>'+
   (draft.err?'<p class="err" role="alert">'+e(draft.err)+'</p>':'')+
   '<button type="submit" class="go save">Save class</button>'+
   (draft.builtin&&draft.edited?'<button type="button" class="sec" style="width:100%;margin-bottom:14px" data-act="reset">Reset to original</button>':'')+
@@ -525,7 +530,7 @@ function edInput(t){
 }
 function edAct(a,b){
   var s=draft.raw.songs,i=+b.dataset.i;
-  if(a==="add"){var lt=s.length?s[s.length-1][3]:"3:30";s.push(["Flat road","","",secs(lt)?lt.replace("≈",""):"3:30",""]);drawEdit();var f=document.getElementById("f"+(s.length-1)+"_1");if(f){f.scrollIntoView({block:"center"});f.focus();}return;}
+  if(a==="add"){var lt=s.length?s[s.length-1][3]:"3:30";s.push(["Flat road","","",secs(lt)?lt.replace("≈",""):"3:30","",""]);drawEdit();var f=document.getElementById("f"+(s.length-1)+"_1");if(f){f.scrollIntoView({block:"center"});f.focus();}return;}
   if(a==="up"&&i>0){s.splice(i-1,0,s.splice(i,1)[0]);drawEdit();focusBtn("up",i-1);return;}
   if(a==="down"&&i<s.length-1){s.splice(i+1,0,s.splice(i,1)[0]);drawEdit();focusBtn("down",i+1);return;}
   if(a==="del"){s.splice(i,1);drawEdit();return;}
@@ -541,8 +546,10 @@ function edSave(){
   for(var i=0;i<r.songs.length;i++){var s=r.songs[i];
     if(!s[1].trim()){draft.err="Song "+(i+1)+" needs a title.";drawEdit();document.getElementById("f"+i+"_1").focus();return;}
     if(!secs(s[3])){draft.err="Song "+(i+1)+" needs a length like 3:30.";drawEdit();var f=document.getElementById("f"+i+"_3");f.classList.add("bad");f.focus();return;}
+    var bad=(s[5]||"").split(/[,;]/).filter(function(x){return x.trim()&&!/^\s*\d{1,2}:[0-5]\d\s+\S/.test(x);});
+    if(bad.length){draft.err="Song "+(i+1)+" gear changes need a time then a change, like 0:45 +1 or 2:10 stand up.";drawEdit();var g=document.getElementById("f"+i+"_5");g.classList.add("bad");g.focus();return;}
   }
-  var clean={id:r.id,name:r.name,eq:r.eq,lib:r.lib.trim(),songs:r.songs.map(function(s){var seg=s[0].trim()||"Ride";return[seg,s[1].trim(),s[2].trim(),s[3].trim(),s[4].trim()||DEFCUE[typeOf(seg)]];})};
+  var clean={id:r.id,name:r.name,eq:r.eq,lib:r.lib.trim(),songs:r.songs.map(function(s){var seg=s[0].trim()||"Ride";var a=[seg,s[1].trim(),s[2].trim(),s[3].trim(),s[4].trim()||DEFCUE[typeOf(seg)]];if((s[5]||"").trim())a.push(s[5].trim());return a;})};
   var d=store();
   if(draft.builtin){d.edits[r.id]=clean;}
   else{var k=-1;d.custom.forEach(function(c,j){if(c.id===r.id)k=j;});if(k>-1)d.custom[k]=clean;else d.custom.push(clean);}
@@ -584,11 +591,49 @@ function lockMsg(){return lockState==="on"?"Screen stays on while the timer runs
 function noteLock(){var n=document.getElementById("lk");if(n)n.textContent=lockMsg();}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&run&&run.on){tick();wake();}});
 
+/* ---------- Gear changes: chime plus spoken prompt ---------- */
+function gearNum(cue){var m=/[Gg]ear (\d+)(?:–(\d+))?/.exec(cue);return m?(m[2]?(+m[1]+ +m[2])/2:+m[1]):null;}
+function gearEnd(cue){var m=/[Gg]ear (\d+) to (\d+)/.exec(cue);return m?+m[2]:gearNum(cue);}
+function plural(n){return n+" gear"+(n>1?"s":"");}
+function gearEvents(s){
+  if(s.ev)return s.ev;var ev=[],sec=s.sec,m;
+  if(s.ch){
+    s.ch.split(/[,;]/).forEach(function(it){var x=/^\s*(\d{1,2}:[0-5]\d)\s+(.+?)\s*$/.exec(it);if(!x)return;var t=secs(x[1]),w=x[2],n=/^([+-])\s*(\d+)$/.exec(w);
+      if(n){var up=n[1]==="+";ev.push({t:t,d:up?1:-1,s:(up?"Gear up. ":"Gear down. ")+conv((up?"Add ":"Drop ")+plural(+n[2])),b:conv((up?"Add ":"Drop ")+plural(+n[2]))});}
+      else ev.push({t:t,d:0,s:w,b:w});});
+  }else if(m=/[Gg]ear (\d+) to (\d+)/.exec(s.cue)){
+    var a=+m[1],b=+m[2],dir=b>a?1:-1,st=Math.min(Math.abs(b-a),8);
+    for(var k=1;k<=st;k++){var g=a+dir*Math.round(k*Math.abs(b-a)/st);ev.push({t:Math.round((sec-15)*k/(st+1)),d:dir,s:(dir>0?"Gear up. ":"Gear down. ")+conv("Gear "+g),b:conv("Gear "+g)});}
+  }else if(m=/\b[Aa]dd (\d+)(?:–\d+)? (?:gears? )?(?:at )?(?:each|every) (?:chorus|verse|breakdown)/.exec(s.cue)){
+    var n2=+m[1];for(var t2=50;t2<=sec-25;t2+=60)ev.push({t:t2,d:1,s:"Gear up. "+conv("Add "+plural(n2)),b:conv("Add "+plural(n2))});
+  }
+  ev.sort(function(x,y){return x.t-y.t;});s.ev=ev;return ev;
+}
+function chime(d){
+  if(d>0){beep(660,.12);setTimeout(function(){beep(990,.2);},150);}
+  else if(d<0){beep(990,.12);setTimeout(function(){beep(560,.2);},150);}
+  else{beep(880,.15);setTimeout(function(){beep(880,.15);},200);}
+  buzz();
+}
+var gcT=null;
+function flash(txt,d){var g=document.getElementById("gc");if(!g)return;g.textContent=txt;g.className="gc "+(d>0?"up":(d<0?"dn":""));g.hidden=false;clearTimeout(gcT);gcT=setTimeout(function(){var h=document.getElementById("gc");if(h)h.hidden=true;},5000);}
+function songDir(i){var c=run.c,s=c.songs[i],p=c.songs[i-1];if(!p)return 0;var a=gearEnd(p.cue),b=gearNum(s.cue);if(a===null||b===null||Math.abs(b-a)<1)return 0;return b>a?1:-1;}
+function startSong(){
+  var s=run.c.songs[run.idx],d=songDir(run.idx);run.ev=0;
+  if(d)chime(d);else beep(880,.18),buzz();
+  say((d>0?"Gear up. ":(d<0?"Gear down. ":""))+cueText(s));
+  return d;
+}
+function fireGear(){
+  var s=run.c.songs[run.idx],ev=gearEvents(s),el=s.sec-run.left;
+  while(run.ev<ev.length&&ev[run.ev].t<=el){var x=ev[run.ev++];if(el-x.t<3){chime(x.d);say(x.s);flash(x.b,x.d);}}
+}
+
 /* ---------- Class mode ---------- */
 function viewRun(id){
   var c=find(id);if(!c||!c.songs.length){location.hash="classes";return;}
   setLast(id);stopTimer();
-  run={c:c,idx:0,left:c.songs[0].sec,on:false,started:false,done:false,t0:0,warned:false};
+  run={c:c,idx:0,left:c.songs[0].sec,on:false,started:false,done:false,t0:0,warned:false,ev:0};
   drawRun();
 }
 function remaining(){var r=run.left;for(var i=run.idx+1;i<run.c.songs.length;i++)r+=run.c.songs[i].sec;return r;}
@@ -605,7 +650,7 @@ function drawRun(){
   '<div class="now" style="border-left-color:'+t.c+'"><span class="chip" style="color:'+t.c+'">'+t.l+'</span> <span style="color:var(--mute);font-size:14px">'+e(isKit(s.type)||s.type==="abs"?focusOf(s.seg):s.seg)+'</span>'+
   '<div class="song">'+e(s.title)+'</div><div class="by">'+e(s.artist)+'</div>'+songLink(s)+'</div>'+
   '<div class="clock" id="clk" aria-live="off">'+mmss(run.left)+'</div>'+
-  '<div class="cuebig">'+e(conv(s.cue))+'</div><div id="grab"></div>'+
+  '<div class="gc" id="gc" role="status" hidden></div><div class="cuebig">'+e(conv(s.cue))+'</div><div id="grab"></div>'+
   '<div class="nextup">'+(nx?'Up next: <b>'+e(nx.title)+'</b> · '+TYPES[nx.type].l:'Last song. Then stretch.')+'</div>'+
   '<div class="ctl"><button data-act="prev">Back</button><button class="main" data-act="toggle">'+(run.on?'Pause':(run.started?'Resume':'Start'))+'</button><button data-act="next">Skip</button></div>'+
   '<p class="lib" id="lk" style="text-align:center">'+lockMsg()+'</p></div>';
@@ -625,9 +670,9 @@ function go(delta){
   var c=run.c;run.idx+=delta;
   if(run.idx<0)run.idx=0;
   if(run.idx>=c.songs.length){finish();return;}
-  run.left=c.songs[run.idx].sec;run.warned=false;
-  if(run.on){beep(880,.18);buzz();say(cueText(c.songs[run.idx]));}else hush();
-  drawRun();
+  run.left=c.songs[run.idx].sec;run.warned=false;run.ev=0;
+  var d=0;if(run.on)d=startSong();else hush();
+  drawRun();if(d)flash(d>0?"Gear up":"Gear down",d);
 }
 function warn(){
   var nx=run.c.songs[run.idx+1];run.warned=true;
@@ -642,10 +687,10 @@ function tick(){
     /* Carry overtime into the next songs so a sleeping phone catches up correctly. */
     var c=run.c,over=-run.left;
     do{run.idx++;if(run.idx>=c.songs.length){finish();return;}run.left=c.songs[run.idx].sec-over;over=-run.left;}while(run.left<=0);
-    run.warned=run.left<=10;beep(880,.18);buzz();say(cueText(c.songs[run.idx]));drawRun();return;
+    run.warned=run.left<=10;var d=startSong();drawRun();if(d)flash(d>0?"Gear up":"Gear down",d);fireGear();return;
   }
   if(!run.warned&&run.left<=10)warn();
-  upd();
+  fireGear();upd();
 }
 function runAct(a){
   if(a==="end"){stopTimer();sleep();hush();var id=run?run.c.id:getLast();run=null;location.hash="class-"+(id||"1");return;}
@@ -682,7 +727,7 @@ function viewTips(){
   '<div class="card"><h2>Dumbbells (classes 1–5)</h2><ul><li>Set 5 lb dumbbells on the floor beside the front of the bike before class. Keep one hand on the bars when picking them up.</li><li>Hold '+conv('gear 9–11')+' at 75–85 RPM so the flywheel cannot run away with your legs.</li><li>Move on the beat: 2 counts up, 2 down for strength, single count on the chorus for burn.</li><li>Core braced, shoulders down and back, slight bend in the elbows.</li><li>Rack the weights in the first 15 seconds of the next song and add resistance right away.</li></ul></div>'+
   '<div class="card"><h2>Resistance bands (classes 6–10)</h2><ul><li>Each rider needs a light band and a heavy band. Check for nicks or tears first.</li><li>Drape both over the handlebars between band songs. Keep loose ends away from the pedals and flywheel.</li><li>No foot anchors. Every move is held by the hands, the back or a thigh.</li><li>Wrap the band around your hands to make a move harder. Give it slack to make it easier.</li></ul></div>'+
   '<div class="card"><h2>Ab songs</h2><ul><li>'+conv('Gear 12–14')+' at 70–80 RPM so the bike is steady enough to ride hands-free. Beginners keep fingertips on the bars.</li><li>Verses: oblique twists, hands at chest, 2 counts each way.</li><li>Chorus: side crunches, hands behind the head, elbow toward the hip.</li><li>Last 30 seconds: hover just above the saddle, hips back, core tight.</li></ul></div>'+
-  '<div class="card"><h2>Class mode</h2><ul><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
+  '<div class="card"><h2>Class mode</h2><ul><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
   '<div class="card"><h2>Before you ride</h2><p>Song lengths marked ≈ are estimates, so check them in Spotify. Many tracks are explicit. Use clean versions if your class needs them. Spotify only lets me put playlists together in its own order, so drag songs into the order shown for each class.</p></div>'+nav("tips");
   window.scrollTo(0,0);
 }
