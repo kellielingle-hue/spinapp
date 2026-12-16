@@ -15,4 +15,8 @@ Spin class coach: a phone-sized web app for indoor cycling classes.
 - Fits any screen: one column on phones, grids on tablets and desktops, side-by-side class mode in landscape
 - Meets WCAG 2.2 AA for contrast, text size, targets and reflow
 
-Open `index.html` in a browser. It is a single self-contained file. The Claude, voice and Spotify features work when the page runs as a Claude artifact.
+Live at https://kellielingle-hue.github.io/spinapp/
+
+On iPhone: open that link in Safari, tap Share, then Add to Home Screen. It opens full screen with its own icon and works offline once loaded.
+
+The app is `index.html`; `manifest.webmanifest`, `sw.js` and `icons/` make it installable and available offline. The Claude, voice and Spotify features work when the page runs as a Claude artifact.

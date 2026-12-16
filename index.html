@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spin class coach</title>
 <meta name="claude:search" content="A phone-sized coach for 50-minute spin classes. Each class lists every song with its gear, cadence and arm, band or ab cue, and class mode runs a song-by-song timer that reads cues aloud. Describe a class, pick a style, equipment and length, and Claude drafts it, or tick songs and give feedback to change them. Songs open in Spotify, Apple Music, Amazon Music and other streaming apps. Pick a bike and gear cues convert to it. Looks like a dark workout tracker or interval timer with a collapsible side menu.">
+<meta name="theme-color" content="#0e1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spin Coach">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -958,6 +966,8 @@ document.addEventListener("input",function(ev){if(ev.target.id==="aiq"&&draft){d
 document.addEventListener("submit",function(ev){if(ev.target.id==="edf"){ev.preventDefault();edSave();}});
 window.addEventListener("hashchange",route);
 route();
+/* Offline support when installed from the website (not inside Claude, where it isn't allowed). */
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(function(){});}catch(x){}
 })();
 </script>
 </body>
