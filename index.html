@@ -185,6 +185,17 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .runL,.runR{display:flex;flex-direction:column;gap:14px}
 .runR{flex:1}
 .run{min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
+.pl{display:block;text-align:center;background:#1db954;color:#0b1a10;border-radius:12px;padding:14px;font-weight:700;font-size:18px;text-decoration:underline;text-underline-offset:3px;margin:12px 0 4px}
+.pl.oth{background:var(--panel);color:var(--ink);border:2px solid var(--field)}
+.runpl{display:block;text-align:center;padding:8px 0}
+.lkc{display:flex;gap:8px;flex-wrap:wrap}
+.lkc button{flex:1;min-height:44px;background:none;border:1px solid var(--field);border-radius:8px;color:var(--ink);padding:8px 12px}
+.lkc button[aria-pressed="true"]{border-color:var(--warm);color:var(--warm)}
+.dimv{position:fixed;inset:0;z-index:50;background:#000;border:0;color:#a3a3a3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;padding:20px;font-family:var(--disp)}
+.dimv[hidden]{display:none}
+.dimv .dc{font-size:clamp(64px,24vw,200px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.dimv .dg{font-size:30px;text-transform:uppercase;letter-spacing:.04em;min-height:36px;text-align:center}
+.dimv .dh{font-family:var(--body,inherit);font-size:15px}
 .clock{font-size:clamp(56px,min(26vw,16vh),168px)}
 .nav{overflow-y:auto}
 @media(max-width:380px){:root{--rail:72px}.nav button{font-size:15px;padding:12px 6px}#app{padding-left:12px;padding-right:12px}.top h1,.hero h1{font-size:32px}}
@@ -490,6 +501,7 @@ function musicId(){try{var m=localStorage.getItem("spin.music");return MUSIC[m]?
 function songLink(s,cls){var m=musicId();if(!m)return"";return '<a class="'+(cls||"ml")+'" href="'+e(MUSIC[m].u(s.title+" "+s.artist.replace(/ ft\..*$/,"")))+'" target="_blank" rel="noopener">Play in '+MUSIC[m].l+' ›</a>';}
 var mcp=null,mcpTried=false;
 try{if(window.claude&&window.claude.use)window.claude.use("mcp").then(function(m){mcp=m;mcpTried=true;if(location.hash==="#music"||(m&&/^#class-/.test(location.hash)))route();}).catch(function(){mcpTried=true;});else mcpTried=true;}catch(x){mcpTried=true;}
+function plLink(c,cls){if(!c.url)return"";var a=plApp(c.url);return '<a class="'+cls+(a==="Spotify"?'':' oth')+'" href="'+e(c.url)+'" target="_blank" rel="noopener">Open playlist'+(a?' in '+a:'')+' ›</a>';}
 function spotifyBuild(c,btn){
   var out=document.getElementById("spout");if(!mcp||!out)return;
   var head='Create a playlist named "'+(c.lib||c.name)+'" with exactly these songs in this order: ',list=[],len=head.length;
@@ -499,9 +511,9 @@ function spotifyBuild(c,btn){
     var p=r&&r.payload!==undefined?r.payload:r,txt=typeof p==="string"?p:JSON.stringify(p);
     var links=(txt.match(/https:\/\/open\.spotify\.com\/playlist\/[A-Za-z0-9]+/g)||[]);
     out.textContent=(list.length<c.songs.length?"Only the first "+list.length+" songs fit in one request. ":"")+"Spotify picks the tracks itself, so check the order and swap any it changed. ";
-    if(links.length){var a=document.createElement("a");a.href=links[0];a.target="_blank";a.rel="noopener";a.className="ml";a.textContent="Open the new playlist in Spotify ›";out.appendChild(a);}
+    if(links.length){plSet(c.id,links[0]);out.textContent+="Saved to this class. ";var a=document.createElement("a");a.href=links[0];a.target="_blank";a.rel="noopener";a.className="ml";a.textContent="Open the new playlist in Spotify ›";out.appendChild(a);}
     else{var pre=document.createElement("p");pre.className="lib";pre.textContent=txt.slice(0,400);out.appendChild(pre);}
-    btn.disabled=false;btn.textContent="Build again on Spotify";
+    btn.disabled=false;btn.textContent="Build a new playlist";
   }).catch(function(er){
     var code=er&&er.code,msg=er&&(er.message||er.code)||"Something went wrong.";
     out.textContent=code==="server_not_connected"||code==="not_granted"?"Connect Spotify in your Claude connectors (claude.ai, Settings, Connectors), then try again.":"Spotify said: "+msg+". Building playlists needs Spotify Premium.";
@@ -520,12 +532,19 @@ function viewMusic(){
 }
 /* ---------- Storage: edits to built-in classes and your own classes, on this device ---------- */
 var DKEY="spin.data";
-var BUILT=CLASSES.map(function(c){return{id:String(c.n),name:c.name,eq:c.eq,lib:c.lib,songs:c.songs};});
+var PLAYLISTS={4:"5rsxaDW8NcsjIraOf78tgu",6:"5O6QNVsbeOHZ38F3WTOAkH",7:"4XdzyZ99d9dJDPVt2AOm6F",8:"6UwKsDFbcCatiV3EYVog2S",9:"4OXnseo8SrvlF7ycgBBqTS",10:"7DKDFDWJivMDrZDLiqxskl"};
+var BUILT=CLASSES.map(function(c){return{id:String(c.n),name:c.name,eq:c.eq,lib:c.lib,url:PLAYLISTS[c.n]?"https://open.spotify.com/playlist/"+PLAYLISTS[c.n]:"",songs:c.songs};});
+/* Playlists made with Build on Spotify are kept apart from class edits, so built-in classes don't show as edited. */
+function plSaved(){try{var o=JSON.parse(localStorage.getItem("spin.pl")||"{}");return o&&typeof o==="object"?o:{};}catch(x){return{};}}
+function plSet(id,url){var o=plSaved();if(url)o[id]=url;else delete o[id];try{localStorage.setItem("spin.pl",JSON.stringify(o));}catch(x){}}
+function okUrl(u){return /^https:\/\/[^\s"'<>]+$/.test(u||"");}
+function plApp(u){var h=(/^https:\/\/([^\/]+)/.exec(u)||[])[1]||"";
+  return /spotify\.com$/.test(h)?"Spotify":/music\.apple\.com$/.test(h)?"Apple Music":/amazon\./.test(h)?"Amazon Music":/youtube\.com$|youtu\.be$/.test(h)?"YouTube Music":/tidal\.com$/.test(h)?"Tidal":/deezer\.com$/.test(h)?"Deezer":/pandora\.com$/.test(h)?"Pandora":"";}
 function store(){try{var d=JSON.parse(localStorage.getItem(DKEY)||"null");if(d&&typeof d==="object")return{edits:d.edits||{},custom:Array.isArray(d.custom)?d.custom:[]};}catch(x){}return{edits:{},custom:[]};}
 function saveStore(d){try{localStorage.setItem(DKEY,JSON.stringify({v:1,edits:d.edits,custom:d.custom}));return true;}catch(x){return false;}}
 function prep(raw,extra){
   var songs=(raw.songs||[]).map(function(a){return{seg:a[0]||"",title:a[1]||"",artist:a[2]||"",len:a[3]||"0:00",sec:secs(a[3]),cue:a[4]||"",ch:a[5]||"",type:typeOf(a[0]||"")};}).filter(function(s){return s.sec>0;});
-  var c={id:raw.id,name:raw.name||"Untitled class",eq:eqOf(raw.eq),lib:raw.lib||"",songs:songs,raw:raw};
+  var pu=plSaved()[raw.id]||raw.url||"";var c={id:raw.id,name:raw.name||"Untitled class",eq:eqOf(raw.eq),lib:raw.lib||"",url:okUrl(pu)?pu:"",songs:songs,raw:raw};
   for(var k in extra)c[k]=extra[k];
   c.total=songs.reduce(function(t,s){return t+s.sec;},0);return c;
 }
@@ -537,7 +556,7 @@ function allClasses(){
   return out;
 }
 function find(id){var a=allClasses();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
-function cloneRaw(r){return{id:r.id,name:r.name,eq:r.eq,lib:r.lib||"",songs:r.songs.map(function(s){var a=s.slice(0,6);while(a.length<6)a.push("");return a;})};}
+function cloneRaw(r){return{id:r.id,name:r.name,eq:r.eq,lib:r.lib||"",url:plSaved()[r.id]||r.url||"",songs:r.songs.map(function(s){var a=s.slice(0,6);while(a.length<6)a.push("");return a;})};}
 
 var app=document.getElementById("app");
 var lastKey="spin.last";
@@ -588,11 +607,11 @@ function viewClass(id,keep){
   setLast(id);var y=window.scrollY;if(pick&&pick.id!==id)pick=null;var pk=!!pick;
   var present={};c.songs.forEach(function(s){present[s.type]=1;});
   app.innerHTML='<button class="back" data-go="classes">‹ All classes</button>'+
-  '<div class="hero cw">'+favBtn(c)+'<h1>Class '+c.num+': '+e(c.name)+'</h1><p>'+eqLabel(c)+' · '+c.songs.length+' songs · about '+Math.round(c.total/60)+' min of music, plus stretching off the bike.</p>'+(c.lib?'<p class="lib">Playlist: '+e(c.lib)+(musicId()?' · <a class="ml" href="'+e(MUSIC[musicId()].u(c.lib))+'" target="_blank" rel="noopener">Find in '+MUSIC[musicId()].l+' ›</a>':'')+'</p>':'')+bar(c)+
+  '<div class="hero cw">'+favBtn(c)+'<h1>Class '+c.num+': '+e(c.name)+'</h1><p>'+eqLabel(c)+' · '+c.songs.length+' songs · about '+Math.round(c.total/60)+' min of music, plus stretching off the bike.</p>'+(c.lib?'<p class="lib">Playlist: '+e(c.lib)+(!c.url&&musicId()?' · <a class="ml" href="'+e(MUSIC[musicId()].u(c.lib))+'" target="_blank" rel="noopener">Search in '+MUSIC[musicId()].l+' ›</a>':'')+'</p>':'')+plLink(c,"pl")+bar(c)+
   '<div class="legend">'+(function(){var seen={};return Object.keys(TYPES).filter(function(k){if(!present[k]||seen[TYPES[k].l])return false;seen[TYPES[k].l]=1;return true;}).map(function(k){return '<span class="chip" style="color:'+TYPES[k].c+'">'+TYPES[k].l+'</span>';}).join("");})()+'</div></div>'+
   (c.songs.length?'<button class="go" data-go="run-'+e(c.id)+'">Start class mode</button>':'')+
   (!musicId()?'<p class="lib" style="margin:-2px 0 12px">Pick your music app on the <a class="ml" href="#music">Music</a> page to get Play links for each song.</p>':'')+
-  (mcp&&musicId()==="spotify"?'<div class="card"><button class="sec" style="width:100%" data-act="spbuild" data-id="'+e(c.id)+'">Build on Spotify</button><div id="spout" class="lib" role="status"></div></div>':'')+
+  (mcp&&musicId()==="spotify"?'<div class="card"><button class="sec" style="width:100%" data-act="spbuild" data-id="'+e(c.id)+'">'+(c.url?'Build a new playlist':'Build on Spotify')+'</button><div id="spout" class="lib" role="status"></div></div>':'')+
   '<div class="pair"><button class="sec" data-go="edit-'+e(c.id)+'">Edit class</button><button class="sec" data-act="copy" data-id="'+e(c.id)+'">Copy as new</button></div>'+
   (ai&&!pk?'<button class="ghost" data-act="pkon" data-id="'+e(c.id)+'">Change parts with Claude</button>':'')+
   (pk?pickPanel(c):'')+
@@ -600,7 +619,7 @@ function viewClass(id,keep){
     var t=TYPES[s.type];
     if(pk&&!pick.res)return '<label class="row pkr"><div class="i"><input type="checkbox" data-pk="'+i+'"'+(pick.sel[i]?' checked':'')+' aria-label="Select song '+(i+1)+', '+e(s.title)+'"></div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span><span class="seg">'+e(s.seg)+'</span></div><div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div></div></label>';
     return '<div class="row"><div class="i">'+(i+1)+'</div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span>'+(isKit(s.type)||s.type==="abs"?'<span class="seg">'+e(focusOf(s.seg))+'</span>':(s.seg.toLowerCase()===t.l.toLowerCase()?'':'<span class="seg">'+e(s.seg)+'</span>'))+'</div>'+
-    '<div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div>'+(gearEvents(s).length?'<div class="gp">Gear prompts at '+gearEvents(s).map(function(x){return mmss(x.t);}).join(" · ")+'</div>':'')+songLink(s)+'</div></div>';
+    '<div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div>'+(gearEvents(s).length?'<div class="gp">'+(gearEvents(s)[0].d==="x"?'Move changes: '+gearEvents(s).map(function(x){return mmss(x.t)+' '+e(x.b);}).join(" · "):'Gear prompts at '+gearEvents(s).map(function(x){return mmss(x.t);}).join(" · "))+'</div>':'')+songLink(s)+'</div></div>';
   }).join("")+'</div>'+nav("classes");
   window.scrollTo(0,keep?y:0);
 }
@@ -745,7 +764,7 @@ function songCard(s,i,n){
   '<div class="two"><div><label for="f'+i+'_2">Artist</label><input id="f'+i+'_2" data-f="'+i+'_2" value="'+e(s[2])+'" autocomplete="off"></div>'+
   '<div><label for="f'+i+'_3">Length</label><input id="f'+i+'_3" data-f="'+i+'_3" value="'+e(s[3])+'" placeholder="3:30" inputmode="numeric" autocomplete="off"></div></div>'+
   '<label for="f'+i+'_4">Cue</label><textarea id="f'+i+'_4" data-f="'+i+'_4" placeholder="Blank uses: '+e(DEFCUE[typeOf(s[0])])+'">'+e(s[4])+'</textarea>'+
-  '<label for="f'+i+'_5">Gear changes (optional)</label><input id="f'+i+'_5" data-f="'+i+'_5" value="'+e(s[5]||"")+'" placeholder="0:45 +1, 1:40 +2, 2:50 -3" autocomplete="off"></div>';
+  '<label for="f'+i+'_5">Timed changes (optional)</label><input id="f'+i+'_5" data-f="'+i+'_5" value="'+e(s[5]||"")+'" placeholder="'+(sc==="arms"||sc==="abs"?'0:50 hammer curls, 2:30 hold at 90°':'0:45 +1, 1:40 +2, 2:50 -3')+'" autocomplete="off"></div>';
 }
 function draftTotal(){return draft.raw.songs.reduce(function(t,s){return t+secs(s[3]);},0);}
 function drawEdit(){
@@ -757,12 +776,13 @@ function drawEdit(){
   '<button type="button" class="sec" style="width:100%;margin-top:10px" data-act="aigen">'+(ai?(draft.raw.songs.some(function(x){return x[1];})?'Create again with Claude':'Create with Claude'):(draft.raw.songs.some(function(x){return x[1];})?'Build a different mix':'Build class'))+'</button><p class="lib" id="aist" role="status">'+e(draft.aiNote||"")+'</p></div>':'')+
   '<div class="card"><label for="nm" style="margin-top:0">Class name</label><input id="nm" data-k="name" value="'+e(r.name)+'" placeholder="Throwback hip-hop" autocomplete="off">'+
   '<label for="eq">Equipment</label><select id="eq" data-k="eq">'+eqOptions(eqOf(r.eq))+'</select>'+
-  '<label for="lb">Spotify playlist name</label><input id="lb" data-k="lib" value="'+e(r.lib)+'" autocomplete="off"></div>'+
+  '<label for="lb">Playlist name</label><input id="lb" data-k="lib" value="'+e(r.lib)+'" autocomplete="off">'+
+  '<label for="pu">Playlist link</label><input id="pu" data-k="url" type="url" inputmode="url" value="'+e(r.url||"")+'" placeholder="https://open.spotify.com/playlist/…" autocomplete="off" aria-describedby="puh"><p class="lib" id="puh">In Spotify, open the playlist, tap ⋯, then Share, then Copy link, and paste it here. Apple Music, Amazon Music and other apps\' links work too.</p></div>'+
   '<div class="sum"><span>'+n+' songs</span><span>Music <b id="tt">'+mmss(draftTotal())+'</b></span></div>'+
   '<datalist id="segs">'+SEGS.map(function(s){return '<option value="'+e(s)+'">';}).join("")+'</datalist>'+
   '<div class="sgs">'+r.songs.map(function(s,i){return songCard(s,i,n);}).join("")+'</div>'+
   '<button type="button" class="ghost add" data-act="add">+ Add song</button>'+
-  '<p class="lib">Pick each song\'s section (Warm-up, Cycle, Arms, Abs or Cool-down), then add a detail like Seated climb or Arms: biceps. Write resistance as Keiser gears (1–24), like Gear 14–17; other bikes convert automatically. Gear changes play a chime and a spoken prompt at the times you set: +1 to add a gear, -2 to drop two, or a few words like 2:10 stand up. Mark an estimated length with ≈, like ≈3:10. Classes you edit or make are saved in this browser only.</p>'+
+  '<p class="lib">Pick each song\'s section (Warm-up, Cycle, Arms, Abs or Cool-down), then add a detail like Seated climb or Arms: biceps. Write resistance as Keiser gears (1–24), like Gear 14–17; other bikes convert automatically. Timed changes play a chime and a spoken prompt at the times you set: +1 to add a gear, -2 to drop two, or a few words like 2:10 stand up or 1:05 hammer curls. Arm, band and ab songs prompt each move from the cue (Verses:, Chorus:, Bridge:, Last 30 s:) unless you set times here. Mark an estimated length with ≈, like ≈3:10. Classes you edit or make are saved in this browser only.</p>'+
   (draft.err?'<p class="err" role="alert">'+e(draft.err)+'</p>':'')+
   '<button type="submit" class="go save">Save class</button>'+
   (draft.builtin&&draft.edited?'<button type="button" class="sec" style="width:100%;margin-bottom:14px" data-act="reset">Reset to original</button>':'')+
@@ -799,18 +819,20 @@ function edSave(){
     if(!s[1].trim()){draft.err="Song "+(i+1)+" needs a title.";drawEdit();document.getElementById("f"+i+"_1").focus();return;}
     if(!secs(s[3])){draft.err="Song "+(i+1)+" needs a length like 3:30.";drawEdit();var f=document.getElementById("f"+i+"_3");f.classList.add("bad");f.focus();return;}
     var bad=(s[5]||"").split(/[,;]/).filter(function(x){return x.trim()&&!/^\s*\d{1,2}:[0-5]\d\s+\S/.test(x);});
-    if(bad.length){draft.err="Song "+(i+1)+" gear changes need a time then a change, like 0:45 +1 or 2:10 stand up.";drawEdit();var g=document.getElementById("f"+i+"_5");g.classList.add("bad");g.focus();return;}
+    if(bad.length){draft.err="Song "+(i+1)+" timed changes need a time then a change, like 0:45 +1 or 2:10 stand up.";drawEdit();var g=document.getElementById("f"+i+"_5");g.classList.add("bad");g.focus();return;}
   }
-  var clean={id:r.id,name:r.name,eq:r.eq,lib:r.lib.trim(),songs:r.songs.map(function(s){var seg=s[0].trim()||"Ride";var a=[seg,s[1].trim(),s[2].trim(),s[3].trim(),s[4].trim()||DEFCUE[typeOf(seg)]];if((s[5]||"").trim())a.push(s[5].trim());return a;})};
+  r.url=(r.url||"").trim();if(r.url&&!okUrl(r.url)){draft.err="The playlist link needs to start with https://. Copy it from your music app\'s Share menu.";drawEdit();document.getElementById("pu").focus();return;}
+  var clean={id:r.id,name:r.name,eq:r.eq,lib:r.lib.trim(),url:r.url,songs:r.songs.map(function(s){var seg=s[0].trim()||"Ride";var a=[seg,s[1].trim(),s[2].trim(),s[3].trim(),s[4].trim()||DEFCUE[typeOf(seg)]];if((s[5]||"").trim())a.push(s[5].trim());return a;})};
   var d=store();
   if(draft.builtin){d.edits[r.id]=clean;}
   else{var k=-1;d.custom.forEach(function(c,j){if(c.id===r.id)k=j;});if(k>-1)d.custom[k]=clean;else d.custom.push(clean);}
+  plSet(r.id,"");
   if(!saveStore(d)){draft.err="This browser would not save the class. Private browsing can block saving.";drawEdit();return;}
   draft=null;location.hash="class-"+r.id;
 }
 
 /* ---------- Sound, voice and screen ---------- */
-function beep(f,d){try{if(!audio)return;var o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(x){}}
+function beep(f,d){try{if(!audio||lockLive())return;var o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(x){}}
 function buzz(){try{if(navigator.vibrate)navigator.vibrate(200);}catch(x){}}
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 
@@ -843,6 +865,73 @@ function lockMsg(){return lockState==="on"?"Screen stays on while the timer runs
 function noteLock(){var n=document.getElementById("lk");if(n)n.textContent=lockMsg();}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&run&&run.on){tick();wake();}});
 
+/* ---------- Lock-screen cues: the class's beeps rendered as one audio track ----------
+   Page timers and speech stop when a phone locks, but an audio track keeps playing,
+   so every gear beep is baked into the track at its exact time. */
+var LRATE=8000,lockAu=null,lockUrl="",trk=null;
+function lockCueOn(){try{return localStorage.getItem("spin.lockcue")==="on";}catch(x){return false;}}
+function lockLive(){return !!(lockAu&&!lockAu.paused&&lockUrl);}
+function toneAt(b,t,f,d,v){var i0=Math.round(t*LRATE),n=Math.round(d*LRATE),fade=Math.round(.006*LRATE);for(var i=0;i<n&&i0+i<b.length-44;i++){var env=Math.min(1,i/fade,(n-i)/fade);b[44+i0+i]=128+Math.round(v*env*127*Math.sin(2*Math.PI*f*i/LRATE));}}
+function pattern(b,t,d){
+  if(d==="start"){toneAt(b,t,880,.35,.7);return;}
+  if(d==="warn"){for(var k=0;k<3;k++)toneAt(b,t+k*.25,740,.09,.6);return;}
+  if(d==="end"){toneAt(b,t,660,.7,.7);return;}
+  if(d==="x"){toneAt(b,t,784,.09,.7);toneAt(b,t+.11,988,.09,.7);toneAt(b,t+.22,1175,.14,.7);return;}
+  if(d>0){toneAt(b,t,660,.13,.75);toneAt(b,t+.16,990,.22,.75);}
+  else if(d<0){toneAt(b,t,990,.13,.75);toneAt(b,t+.16,560,.22,.75);}
+  else{toneAt(b,t,880,.15,.7);toneAt(b,t+.22,880,.15,.7);}
+}
+function buildTrack(){
+  var c=run.c,el=c.songs[run.idx].sec-run.left,T=0,marks=[],starts=[];
+  for(var j=run.idx;j<c.songs.length;j++){
+    var s=c.songs[j],off=j===run.idx?el:0,base=T-off;starts.push({j:j,t:Math.max(0,base)});
+    if(j>run.idx)marks.push([base,songDir(j)||"start"]);
+    gearEvents(s).forEach(function(x){if(x.t>off)marks.push([base+x.t,x.d]);});
+    if(c.songs[j+1]&&s.sec>=25&&s.sec-10>off)marks.push([base+s.sec-10,"warn"]);
+    T=base+s.sec;
+  }
+  marks.push([T,"end"]);
+  var n=Math.ceil((T+1.5)*LRATE),b=new Uint8Array(44+n),dv=new DataView(b.buffer);
+  b.fill(128,44);
+  function str(o,x){for(var i=0;i<x.length;i++)b[o+i]=x.charCodeAt(i);}
+  str(0,"RIFF");dv.setUint32(4,36+n,true);str(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,LRATE,true);dv.setUint32(28,LRATE,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);str(36,"data");dv.setUint32(40,n,true);
+  marks.forEach(function(m){if(m[0]>=0)pattern(b,m[0],m[1]);});
+  trk={starts:starts,len:T};
+  return new Blob([b],{type:"audio/wav"});
+}
+function lockPlay(){
+  if(!lockCueOn()||!run||!run.on||run.done)return;
+  try{
+    if(!lockAu){lockAu=new Audio();lockAu.setAttribute("playsinline","");lockAu.addEventListener("timeupdate",lockMeta);lockAu.addEventListener("ended",function(){lockClear();});}
+    if(lockUrl)URL.revokeObjectURL(lockUrl);
+    lockUrl=URL.createObjectURL(buildTrack());lockAu.src=lockUrl;
+    var p=lockAu.play();if(p&&p.catch)p.catch(function(){});
+    lockHandlers();lockMeta(true);
+  }catch(x){}
+}
+function lockStop(){if(lockAu){try{lockAu.pause();}catch(x){}}}
+function lockClear(){lockStop();if(lockUrl){URL.revokeObjectURL(lockUrl);lockUrl="";}trk=null;try{if("mediaSession" in navigator){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none";}}catch(x){}}
+var metaJ=-1;
+function lockMeta(force){
+  if(!trk||!run||!("mediaSession" in navigator)||!window.MediaMetadata)return;
+  var t=lockAu?lockAu.currentTime:0,j=trk.starts[0].j;
+  trk.starts.forEach(function(s){if(s.t<=t)j=s.j;});
+  if(j===metaJ&&force!==true)return;metaJ=j;
+  var c=run.c,s=c.songs[j];
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Song "+(j+1)+"/"+c.songs.length+" · "+s.seg,artist:conv(s.cue),album:s.title+" · "+c.name,
+    artwork:[{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"},{src:"icons/icon-192.png",sizes:"192x192",type:"image/png"}]});
+    navigator.mediaSession.playbackState="playing";}catch(x){}
+}
+function lockHandlers(){
+  if(!("mediaSession" in navigator))return;var ms=navigator.mediaSession;
+  function h(a,f){try{ms.setActionHandler(a,f);}catch(x){}}
+  h("play",function(){if(run&&!run.on)runAct("toggle");});
+  h("pause",function(){if(run&&run.on)runAct("toggle");});
+  h("nexttrack",function(){if(run)runAct("next");});
+  h("previoustrack",function(){if(run)runAct("prev");});
+}
+
 /* ---------- Gear changes: chime plus spoken prompt ---------- */
 function gearNum(cue){var m=/[Gg]ear (\d+)(?:–(\d+))?/.exec(cue);return m?(m[2]?(+m[1]+ +m[2])/2:+m[1]):null;}
 function gearEnd(cue){var m=/[Gg]ear (\d+) to (\d+)/.exec(cue);return m?+m[2]:gearNum(cue);}
@@ -859,16 +948,43 @@ function gearEvents(s){
   }else if(m=/\b[Aa]dd (\d+)(?:–\d+)? (?:gears? )?(?:at )?(?:each|every) (?:chorus|verse|breakdown)/.exec(s.cue)){
     var n2=+m[1];for(var t2=50;t2<=sec-25;t2+=60)ev.push({t:t2,d:1,s:"Gear up. "+conv("Add "+plural(n2)),b:conv("Add "+plural(n2))});
   }
+  else if(isKit(s.type)||s.type==="abs")ev=moveEvents(s);
+  if(s.ch&&(isKit(s.type)||s.type==="abs"))ev.forEach(function(x){if(x.d===0)x.d="x";});
   ev.sort(function(x,y){return x.t-y.t;});s.ev=ev;return ev;
 }
+/* Arm, band and ab songs: prompt each move change. The app can't hear the music, so it
+   places verse, chorus and bridge at the usual points in a pop song; exact times can be set in Edit class. */
+function movesOf(cue){
+  var m={},parts=String(cue).split(/\.\s+(?=[A-Z])/);
+  parts.forEach(function(p,i){
+    var x=/^\s*(Verses?|Chorus|Hooks?|Bridge|Breakdowns?|Fast parts|Drops?|Last 30 s|Last minute|Final minute|Final 30 s)\s*:\s*(.+?)\.?\s*$/i.exec(p),k;
+    if(x){var l=x[1].toLowerCase();k=/^verse/.test(l)?"v":/^(chorus|hook|drop|fast)/.test(l)?"c":/^(bridge|breakdown)/.test(l)?"b":/30/.test(l)?"l30":"l60";m[k]={lab:x[1].replace(/^Verses$/,"Verse").replace(/^Hooks$/,"Hook").replace(/^Breakdowns$/,"Breakdown"),mv:x[2]};return;}
+    var on=/^\s*(?:[^:]*:\s*)?(.+?) on (?:the )?verses?, (.+?) on (?:the )?chorus/i.exec(p);
+    if(on){m.v={lab:"Verse",mv:on[1]};m.c={lab:"Chorus",mv:on[2]};return;}
+    if(i>0&&!m.v&&!/^\s*(Gear|Rack|Drape|Pull|Band across|Half-time|Slow tempo|Move on)/i.test(p)&&/curl|press|row|raise|extension|fly|flys|punch|pull|twist|crunch|kickback|hold/i.test(p)){m.v={lab:"Verse",mv:p.replace(/\.$/,"")}; }
+  });
+  return m;
+}
+function moveEvents(s){
+  var m=movesOf(s.cue),sec=s.sec,ev=[];if(!m.c&&!m.b&&!m.l30&&!m.l60)return ev;
+  var end=m.l30?sec-30:(m.l60?sec-60:sec),plan=[[.25,"c"],[.42,"v"],[.58,"c"],[.72,"b"],[.84,"c"]];
+  if(!m.b)plan=[[.25,"c"],[.45,"v"],[.65,"c"]];
+  else if(!m.c)plan=[[.7,"b"],[.86,"v"]];
+  if(!m.v)m.v={lab:"Verse",mv:"back to the first move"};
+  var last=0,lastK="v";
+  plan.forEach(function(q){var t=Math.round(sec*q[0]),k=m[q[1]]?q[1]:(q[1]==="b"?"":"");if(!k||k===lastK||t-last<20||t>end-15)return;ev.push({t:t,k:k});last=t;lastK=k;});
+  if(end<sec&&end>20)ev.push({t:end,k:m.l30?"l30":"l60"});
+  return ev.map(function(x){var mv=m[x.k],short=mv.mv.split(/,|;| \(| with /)[0];return{t:x.t,d:"x",s:mv.lab+". "+conv(mv.mv),b:short,lab:mv.lab};});
+}
 function chime(d){
+  if(d==="x"){beep(784,.09);setTimeout(function(){beep(988,.09);},110);setTimeout(function(){beep(1175,.14);},220);buzz();return;}
   if(d>0){beep(660,.12);setTimeout(function(){beep(990,.2);},150);}
   else if(d<0){beep(990,.12);setTimeout(function(){beep(560,.2);},150);}
   else{beep(880,.15);setTimeout(function(){beep(880,.15);},200);}
   buzz();
 }
 var gcT=null;
-function flash(txt,d){var g=document.getElementById("gc");if(!g)return;g.textContent=txt;g.className="gc "+(d>0?"up":(d<0?"dn":""));g.hidden=false;clearTimeout(gcT);gcT=setTimeout(function(){var h=document.getElementById("gc");if(h)h.hidden=true;},5000);}
+function flash(txt,d){var dg=document.getElementById("dgc");if(dg){dg.textContent=txt;setTimeout(function(){var q=document.getElementById("dgc");if(q&&q.textContent===txt)q.textContent="";},5000);}var g=document.getElementById("gc");if(!g)return;g.textContent=txt;g.className="gc "+(d>0?"up":(d<0?"dn":""));g.hidden=false;clearTimeout(gcT);gcT=setTimeout(function(){var h=document.getElementById("gc");if(h)h.hidden=true;},5000);}
 function songDir(i){var c=run.c,s=c.songs[i],p=c.songs[i-1];if(!p)return 0;var a=gearEnd(p.cue),b=gearNum(s.cue);if(a===null||b===null||Math.abs(b-a)<1)return 0;return b>a?1:-1;}
 function startSong(){
   var s=run.c.songs[run.idx],d=songDir(run.idx);run.ev=0;
@@ -896,28 +1012,31 @@ function drawRun(){
     return;
   }
   var v=voiceOn();
-  app.innerHTML='<div class="run"><div class="head"><span>Class '+c.num+' · '+e(c.name)+'</span>'+(canSpeak()?'<button data-act="voice" aria-pressed="'+v+'">Voice '+(v?'on':'off')+'</button>':'')+'<button data-act="end">End</button></div>'+
+  app.innerHTML='<div class="run"><div class="head"><span>Class '+c.num+' · '+e(c.name)+'</span>'+(canSpeak()?'<button data-act="voice" aria-pressed="'+v+'">Voice '+(v?'on':'off')+'</button>':'')+'<button data-act="dim">Dim</button><button data-act="end">End</button></div>'+
   '<div class="prog" aria-hidden="true"><i id="pg"></i></div>'+
   '<div class="tot"><span>Song '+(run.idx+1)+' of '+c.songs.length+'</span><span>Left in class <b id="rem">'+mmss(remaining())+'</b></span></div>'+
   '<div class="runL"><div class="now" style="border-left-color:'+t.c+'"><span class="chip" style="color:'+t.c+'">'+t.l+'</span> <span style="color:var(--mute);font-size:14px">'+e(isKit(s.type)||s.type==="abs"?focusOf(s.seg):s.seg)+'</span>'+
   '<div class="song">'+e(s.title)+'</div><div class="by">'+e(s.artist)+'</div>'+songLink(s)+'</div>'+
   '<div class="clock" id="clk" aria-live="off">'+mmss(run.left)+'</div>'+
   '<div class="gc" id="gc" role="status" hidden></div></div><div class="runR"><div class="cuebig">'+e(conv(s.cue))+'</div><div id="grab"></div>'+
-  '<div class="nextup">'+(nx?'Up next: <b>'+e(nx.title)+'</b> · '+TYPES[nx.type].l:'Last song. Then stretch.')+'</div>'+
+  plLink(c,"ml runpl")+'<div class="nextup">'+(nx?'Up next: <b>'+e(nx.title)+'</b> · '+TYPES[nx.type].l:'Last song. Then stretch.')+'</div>'+
   '<div class="ctl"><button data-act="prev">Back</button><button class="main" data-act="toggle">'+(run.on?'Pause':(run.started?'Resume':'Start'))+'</button><button data-act="next">Skip</button></div>'+
-  '<p class="lib" id="lk" style="text-align:center">'+lockMsg()+'</p></div></div>';
+  '<p class="lib" id="lk" style="text-align:center">'+lockMsg()+'</p>'+
+  '<div class="lkc"><button data-act="lockcue" aria-pressed="'+lockCueOn()+'" aria-describedby="lkh">Lock-screen beeps '+(lockCueOn()?'on':'off')+'</button></div>'+
+  '<p class="lib" id="lkh">'+(lockCueOn()?'Beeps keep playing with the phone locked, and the class shows on your lock screen. On a phone that is also playing your music, this pauses the music, so use it when music plays from another phone or the studio speakers.':'Music on this phone? Keep the screen on and tap Dim to black it out. Music on another device? Turn this on to hear gear beeps with the phone locked.')+'</p></div></div>'+
+  '<button class="dimv" id="dimv" data-act="undim"'+(run.dim?'':' hidden')+' aria-label="Screen dimmed. Tap to brighten."><span class="dc" id="dclk">'+mmss(run.left)+'</span><span class="dg" id="dgc"></span><span class="dh">Song '+(run.idx+1)+' of '+c.songs.length+' · tap to brighten</span></button>';
   upd();
 }
 function upd(){
   if(!run||run.done)return;
   var clk=document.getElementById("clk"),rem=document.getElementById("rem"),pg=document.getElementById("pg"),gr=document.getElementById("grab");
   if(!clk)return;
-  clk.textContent=mmss(run.left);rem.textContent=mmss(remaining());
+  clk.textContent=mmss(run.left);rem.textContent=mmss(remaining());var dc=document.getElementById("dclk");if(dc)dc.textContent=mmss(run.left);
   var s=run.c.songs[run.idx];pg.style.width=(100-run.left/s.sec*100)+"%";
   var nx=run.c.songs[run.idx+1];
   if(nx&&run.left<=20&&isKit(nx.type)){var gt=run.c.eq==="wrist"?"":grabNow(run.c,nx);gr.innerHTML=gt?'<div class="grab">'+e(gt)+' now</div>':"";}else{gr.innerHTML="";}
 }
-function finish(){run.done=true;run.on=false;stopTimer();sleep();beep(660,.4);buzz();say("Class complete. Great work. Time to stretch.");drawRun();}
+function finish(){run.done=true;run.on=false;run.dim=false;stopTimer();sleep();beep(660,.4);buzz();say("Class complete. Great work. Time to stretch.");drawRun();}
 function go(delta){
   var c=run.c;run.idx+=delta;
   if(run.idx<0)run.idx=0;
@@ -925,6 +1044,7 @@ function go(delta){
   run.left=c.songs[run.idx].sec;run.warned=false;run.ev=0;
   var d=0;if(run.on)d=startSong();else hush();
   drawRun();if(d)flash(d>0?"Gear up":"Gear down",d);
+  if(run.on&&lockCueOn())lockPlay();
 }
 function warn(){
   var nx=run.c.songs[run.idx+1];run.warned=true;
@@ -945,15 +1065,19 @@ function tick(){
   fireGear();upd();
 }
 function runAct(a){
-  if(a==="end"){stopTimer();sleep();hush();var id=run?run.c.id:getLast();run=null;location.hash="class-"+(id||"1");return;}
-  if(a==="prev"){go(-1);return;}
-  if(a==="next"){go(1);return;}
+  if(a==="end"){stopTimer();sleep();hush();lockClear();var id=run?run.c.id:getLast();run=null;location.hash="class-"+(id||"1");return;}
+  if(a==="prev"){if(run.on)tick();if(run.done)return;go(-1);return;}
+  if(a==="dim"){run.dim=true;var dv=document.getElementById("dimv");if(dv){dv.hidden=false;dv.focus();}return;}
+  if(a==="undim"){run.dim=false;var dv2=document.getElementById("dimv");if(dv2)dv2.hidden=true;var db=document.querySelector('[data-act="dim"]');if(db)db.focus();return;}
+  if(a==="lockcue"){var lo=!lockCueOn();try{localStorage.setItem("spin.lockcue",lo?"on":"off");}catch(x){}if(lo&&run.on)lockPlay();if(!lo)lockClear();drawRun();var lb=document.querySelector('[data-act="lockcue"]');if(lb)lb.focus();return;}
+  if(a==="next"){if(run.on)tick();if(run.done)return;go(1);return;}
   if(a==="voice"){var on=!voiceOn();setVoice(on);drawRun();if(on&&run.on)say(cueText(run.c.songs[run.idx]));return;}
   if(a==="toggle"){
     if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)();}catch(x){audio=null;}}
+    if(run.on)tick();if(run.done)return;
     var first=!run.started;
     run.on=!run.on;run.started=true;run.t0=Date.now();
-    if(run.on){stopTimer();timer=setInterval(tick,250);beep(880,.18);wake();if(first)say(cueText(run.c.songs[run.idx]));}else{stopTimer();sleep();hush();}
+    if(run.on){stopTimer();timer=setInterval(tick,250);beep(880,.18);wake();if(first)say(cueText(run.c.songs[run.idx]));lockPlay();}else{stopTimer();sleep();hush();lockStop();try{if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused";}catch(x){}}
     drawRun();
   }
 }
@@ -980,14 +1104,14 @@ function viewTips(){
   '<div class="card"><h2>Dumbbells</h2><ul><li>Set 5 lb dumbbells on the floor beside the front of the bike before class. Keep one hand on the bars when picking them up.</li><li>Hold '+conv('gear 9–11')+' at 75–85 RPM so the flywheel cannot run away with your legs.</li><li>Move on the beat: 2 counts up, 2 down for strength, single count on the chorus for burn.</li><li>Core braced, shoulders down and back, slight bend in the elbows.</li><li>Rack the weights in the first 15 seconds of the next song and add resistance right away.</li></ul></div>'+
   '<div class="card"><h2>Resistance bands</h2><ul><li>Each rider needs a light band and a heavy band. Check for nicks or tears first.</li><li>Drape both over the handlebars between band songs. Keep loose ends away from the pedals and flywheel.</li><li>No foot anchors. Every move is held by the hands, the back or a thigh.</li><li>Wrap the band around your hands to make a move harder. Give it slack to make it easier.</li></ul></div>'+
   '<div class="card"><h2>Other gear</h2><ul><li>Weighted bar: rest it across the handlebars between arm songs and keep one hand on it as you sit up.</li><li>Wrist weights and weighted gloves stay on all class, so there is nothing to grab. Go straight into the moves.</li><li>Mini ball: squeeze it between your palms at chest height for presses and twists, and tuck it between the handlebars when you\'re done.</li><li>Mixed classes use dumbbells for Arms songs and bands for Bands songs. Set both up before you start.</li></ul></div>'+'<div class="card"><h2>Ab songs</h2><ul><li>'+conv('Gear 12–14')+' at 70–80 RPM so the bike is steady enough to ride hands-free. Beginners keep fingertips on the bars.</li><li>Verses: oblique twists, hands at chest, 2 counts each way.</li><li>Chorus: side crunches, hands behind the head, elbow toward the hip.</li><li>Last 30 seconds: hover just above the saddle, hips back, core tight.</li></ul></div>'+
-  '<div class="card"><h2>Class mode</h2><ul><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
+  '<div class="card"><h2>Class mode</h2><ul><li>Three quick rising notes mean change your arm, band or ab move. Voice says the new move and it shows on screen. The app places verse, chorus and bridge at the usual points in a song, so set exact times with Timed changes in Edit class if a song is laid out differently.</li><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it. Tap Dim to black out the screen but keep the clock, beeps and voice going. Tap anywhere to brighten it.</li><li>Lock-screen beeps play every gear beep as an audio track, so you still hear them with the phone locked, and the current song and cue show on the lock screen. Phones let only one app play audio at a time, so this pauses music on the same phone. Use it when your music plays from another device. Voice prompts can\'t play while the phone is locked.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
   '<div class="card"><h2>Before you ride</h2><p>Song lengths marked ≈ are estimates, so check them in Spotify. Many tracks are explicit. Use clean versions if your class needs them. Spotify only lets me put playlists together in its own order, so drag songs into the order shown for each class.</p></div>'+nav("tips");
   window.scrollTo(0,0);
 }
 
 function route(){
   var h=location.hash.slice(1),m;app.setAttribute("data-v",(h.split("-")[0])||"classes");
-  if(run&&!/^run-/.test(h)){stopTimer();sleep();hush();run=null;}else stopTimer();
+  if(run&&!/^run-/.test(h)){stopTimer();sleep();hush();lockClear();run=null;}else stopTimer();
   if(!/^edit-/.test(h))draft=null;
   if(pick&&h!=="class-"+pick.id)pick=null;
   if(m=/^class-([a-z0-9]+)$/.exec(h))return viewClass(m[1]);
