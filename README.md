@@ -1,14 +1,17 @@
 # spinapp
 
-Spin class coach: a phone-sized web app for 50-minute spin classes on Keiser M3 / M3i bikes.
+Spin class coach: a phone-sized web app for indoor cycling classes.
 
-- Ten classes, each listing every song with its gear, cadence and arm, band or ab cue
-- Bike picker (Keiser, Peloton, Schwinn IC4, Echelon, Life Fitness, knob bikes) that converts gear cues to that bike's resistance scale
-- Music page: play links for Spotify, Apple Music, Amazon Music, YouTube Music, Tidal, Deezer and Pandora, plus Spotify playlist building through Claude's Spotify connector
-- Collapsible left side menu
+- Ten ready-made classes, each listing every song with its gear, cadence and arm, band or ab cue
+- Classes grouped by equipment (weights, bands, mixed, ride only), with a Favorites section that stays open
 - Class mode: song-by-song countdown timer that keeps the screen awake and reads cues aloud
-- Gear change alerts: rising or falling chime, spoken prompt and banner when to gear up or down, with exact times settable per song
+- Gear change alerts: rising or falling chime, spoken prompt and banner, with exact times settable per song
+- Bike picker (Keiser, Peloton, Schwinn IC4, Echelon, Life Fitness, knob bikes, or any other bike by its top resistance level) that converts gear cues to that bike's scale
 - Edit any class, copy it, or build your own (saved in the browser)
-- Gear chart and tips for arms, abs and resistance bands
+- New classes from a description: pick a style, equipment and length (15–90 min) and Claude drafts the class
+- Change parts with Claude: tick songs, say what to change, review and apply
+- Music page: play links for Spotify, Apple Music, Amazon Music, YouTube Music, Tidal, Deezer and Pandora, plus Spotify playlist building through Claude's Spotify connector
+- Collapsible left side menu, gear chart and tips for arms, abs, bands and other gear
+- Meets WCAG 2.2 AA for contrast, text size, targets and reflow
 
-Open `index.html` in a browser. It is a single self-contained file.
+Open `index.html` in a browser. It is a single self-contained file. The Claude, voice and Spotify features work when the page runs as a Claude artifact.

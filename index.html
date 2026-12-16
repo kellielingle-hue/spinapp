@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spin class coach</title>
-<meta name="claude:search" content="A phone-sized coach for 50-minute spin classes. Each class lists every song with its gear, cadence and arm, band or ab cue, and class mode runs a song-by-song timer that reads cues aloud. Classes can be edited or built from scratch. Songs open in Spotify, Apple Music, Amazon Music and other streaming apps. Pick a bike and gear cues convert to it. Looks like a dark workout tracker or interval timer with a collapsible side menu.">
+<meta name="claude:search" content="A phone-sized coach for 50-minute spin classes. Each class lists every song with its gear, cadence and arm, band or ab cue, and class mode runs a song-by-song timer that reads cues aloud. Describe a class, pick a style, equipment and length, and Claude drafts it, or tick songs and give feedback to change them. Songs open in Spotify, Apple Music, Amazon Music and other streaming apps. Pick a bike and gear cues convert to it. Looks like a dark workout tracker or interval timer with a collapsible side menu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -44,14 +44,29 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .top h1{font-size:40px;line-height:1}
 .top p{color:var(--mute);font-size:15px}
 .back{background:none;border:0;color:var(--mute);font-size:16px;padding:8px 0;margin-bottom:4px;min-height:44px}
-.chip{display:inline-block;font-family:var(--disp);font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:4px;border:1.5px solid currentColor;line-height:1.35}
+.chip{display:inline-block;white-space:nowrap;font-family:var(--disp);font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:4px;border:1.5px solid currentColor;line-height:1.35}
 </style>
 
 <style>
-.cls{display:flex;gap:14px;align-items:stretch;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.cls .n{font-family:var(--disp);font-size:46px;line-height:.9;color:var(--accent);min-width:42px}
-.cls h2{font-size:25px;line-height:1.1;margin-bottom:4px}
-.cls .meta{display:flex;flex-wrap:wrap;gap:6px 10px;color:var(--mute);font-size:14px;margin-top:6px}
+.cls{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.cls .n{font-family:var(--disp);font-size:32px;line-height:1;color:var(--accent);min-width:30px}
+.cls h2{font-size:21px;line-height:1.1;margin-bottom:0}
+.cls .meta{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--mute);font-size:14px;margin-top:2px}
+.cls .bar{height:5px;margin-top:6px}
+.cw{position:relative}
+.cw .cls{padding-right:52px}
+.fav{position:absolute;top:6px;right:6px;width:44px;height:44px;background:none;border:0;font-size:24px;line-height:1;color:var(--mute);border-radius:8px}
+.fav[aria-pressed="true"]{color:var(--arms)}
+.hero.cw h1{padding-right:44px}
+.favs{margin-bottom:10px}
+.favs>h2{font-size:26px;padding:10px 2px;color:var(--arms)}
+.grp{margin-bottom:10px}
+.grp summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;padding:10px 2px;min-height:44px;list-style:none}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::before{content:"›";color:var(--mute);font-size:22px;display:inline-block;transition:transform .15s;width:12px}
+.grp[open] summary::before{transform:rotate(90deg)}
+.grp summary span{font-family:var(--disp);font-size:26px;text-transform:uppercase;letter-spacing:.03em}
+.grp summary small{color:var(--mute);font-size:14px}
 .cls .last{color:var(--accent)}
 .cls .mine{color:var(--arms)}
 .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:10px;background:var(--line)}
@@ -59,12 +74,21 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .bk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .bk label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
 .bk select{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.bk input{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
 .bk p{color:var(--mute);font-size:14px;margin-top:8px}
 .ml{display:inline-block;color:var(--warm);font-size:15px;font-weight:600;text-decoration:none;padding:6px 0;min-height:32px}
 .ml:hover{text-decoration:underline}
 .svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
 .svc button{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px;min-height:48px;font-size:16px;font-weight:600;text-align:left}
 .svc button[aria-pressed="true"]{border-color:var(--warm);color:var(--warm)}
+.pk{position:sticky;top:8px;z-index:3;max-height:70vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);border-color:var(--accent)}
+.pk textarea{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:72px;margin-top:4px}
+.pk .lb2{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+.pk .chg{padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.pk .chg s{color:var(--mute)}
+.pkr{cursor:pointer}
+.pkr input{width:24px;height:24px;accent-color:var(--accent)}
+.pkr:has(input:checked){background:rgba(255,90,54,.08)}
 .ghost{display:block;width:100%;background:none;border:1.5px dashed var(--line);border-radius:12px;padding:16px;font-family:var(--disp);font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
 </style>
 
@@ -131,7 +155,7 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .ed textarea{min-height:76px;resize:vertical;line-height:1.35}
 .ed .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 .ed .sg{background:var(--panel);border:1px solid var(--line);border-left-width:6px;border-radius:12px;padding:12px 14px 14px;margin-bottom:12px}
-.ed .sg .hd{display:flex;align-items:center;gap:10px}
+.ed .sg .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ed .sg .hd b{font-family:var(--disp);font-size:22px;color:var(--mute)}
 .ed .sg .hd .sp{flex:1}
 .ed .mini{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;min-width:44px;font-size:14px;color:var(--mute)}
@@ -140,9 +164,24 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .ed .err{color:var(--sprint);font-size:15px;margin:10px 0}
 .ed .sum{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin:4px 0 12px}
 .ed .add{margin:4px 0 14px}
-.ed .save{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;margin:0 0 14px;box-shadow:0 -10px 20px var(--bg)}
+.ed .save{margin:0 0 14px}
+.ed .top .sec{padding:8px 18px}
 </style>
 
+<style>
+/* Accessibility (WCAG 2.2 AA): all text colors here reach at least 4.5:1 on --bg and --panel.
+   Field and control edges use --field for 3:1 non-text contrast, links are underlined,
+   placeholders use --mute (7:1), and focused fields scroll clear of the sticky Save button. */
+:root{--field:#737b87}
+html{scroll-padding-bottom:110px}
+input,select,textarea{border-color:var(--field)!important}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
+.ed .bad{border-color:var(--sprint)!important}
+.sec,.ghost,.svc button,.ed .mini,.run .head button,.ctl button:not(.main){border-color:var(--field)}
+.svc button[aria-pressed="true"]{border-color:var(--warm)}
+.run .head button[aria-pressed="true"]{border-color:var(--warm)}
+.ml{text-decoration:underline;text-underline-offset:3px}
+</style>
 <script>
 (function(){
 "use strict";
@@ -320,7 +359,8 @@ var CLASSES=[
 ["Cool-down","SEEIN' STARS: ELTON JOHN VERSION","Turnstile & Elton John","≈3:00","Gear 6, slow spin 2 min, then band-assisted stretches off the bike (chest opener and overhead lat stretch)"]]}
 ];
 
-var TYPES={warm:{l:"Warm-up",c:"var(--warm)"},ride:{l:"Ride",c:"var(--ride)"},climb:{l:"Climb",c:"var(--climb)"},sprint:{l:"Sprint",c:"var(--sprint)"},rec:{l:"Recover",c:"var(--warm)"},arms:{l:"Arms",c:"var(--arms)"},band:{l:"Bands",c:"var(--arms)"},abs:{l:"Abs",c:"var(--abs)"},jump:{l:"Jumps",c:"var(--jump)"},cool:{l:"Cool-down",c:"var(--warm)"}};
+/* Five display groups so the class bar stays readable: warm-up, cycle, arms, abs, cool-down. The keys stay detailed for cues and timing. */
+var TYPES={warm:{l:"Warm-up",c:"var(--warm)"},ride:{l:"Cycle",c:"var(--sprint)"},climb:{l:"Cycle",c:"var(--sprint)"},sprint:{l:"Cycle",c:"var(--sprint)"},rec:{l:"Cycle",c:"var(--sprint)"},jump:{l:"Cycle",c:"var(--sprint)"},arms:{l:"Arms",c:"var(--arms)"},band:{l:"Arms",c:"var(--arms)"},abs:{l:"Abs",c:"var(--abs)"},cool:{l:"Cool-down",c:"var(--ride)"}};
 /* Starting cue for a song left blank in the editor, matching the gear chart. */
 var DEFCUE={warm:"Gear 6–9, 85–90 RPM, RPE 3–4",ride:"Gear 10–12, 90 RPM. Add 1 gear each chorus",climb:"Gear 14–17, 65–75 RPM. Add 1 gear each chorus",sprint:"Gear 8–12. 30 s sprints at 100–110 RPM on each chorus",rec:"Gear 6–8, easy spin, water",arms:"Gear 9–11. Verses: 2 counts up, 2 down. Chorus: single count. Rack weights at the end",band:"Gear 9–11. Verses: 2 counts out, 2 back. Chorus: single count. Drape the band back",abs:AB,jump:"Gear 12–15, 2/2 jumps on the chorus, seated on verses",cool:"Gear 6, slow spin 2 min, then stretch off the bike"};
 var SEGS=["Warm-up","Flat road","Seated climb","Standing climb","Hill climb","Sprints","Final sprint","Final push","Recovery","Jumps","Abs","Arms 1: biceps","Arms 2: shoulders","Arms 3: triceps + chest","Bands 1: shoulders + upper back (light)","Bands 2: chest (heavy)","Bands 3: back + lats (heavy)","Bands 4: biceps + triceps (light)","Cool-down"];
@@ -329,7 +369,31 @@ function secs(t){var m=/^\s*≈?\s*(\d{1,2}):([0-5]\d)\s*$/.exec(String(t));retu
 function mmss(s){s=Math.max(0,Math.ceil(s));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r;}
 function e(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function focusOf(seg){var i=seg.indexOf(":");return i>-1?seg.slice(i+1).trim():seg.replace(/^Bands? ?\d*/i,"").trim();}
-function eqLabel(c){return c.eq==="db"?"5 lb dumbbells":"Light + heavy bands";}
+/* Equipment: g = list group, k = what riders grab (null for none), ai = wording for Claude. */
+var EQUIP={
+db:{l:"Dumbbells (1–5 lb)",g:"w",k:"your weights",ai:"light dumbbells, 1–5 lb"},
+band:{l:"Resistance bands (light + heavy)",g:"band",k:"your band",ai:"light and heavy resistance bands with handles or loops"},
+bar:{l:"Weighted bar (body bar)",g:"w",k:"your bar",ai:"a light weighted body bar, 4–9 lb"},
+wrist:{l:"Wrist weights",g:"w",k:"your wrist weights",ai:"1–2 lb wrist weights worn the whole class, with arm moves done while riding"},
+glove:{l:"Weighted gloves",g:"w",k:"your weighted gloves",ai:"1 lb weighted gloves"},
+ball:{l:"Mini exercise ball",g:"mix",k:"your ball",ai:"a small 9-inch exercise ball squeezed between the hands for chest and core moves"},
+mix:{l:"Dumbbells + bands",g:"mix",k:"your weights or band",ai:"light dumbbells for some arm songs and resistance bands for others"},
+none:{l:"No equipment (ride only)",g:"none",k:null,ai:"no equipment: bodyweight upper-body moves only, or ride the whole time with no arm songs"}};
+function eqOf(id){return EQUIP[id]?id:"db";}
+function eqLabel(c){return EQUIP[eqOf(c.eq)].l;}
+function eqOptions(cur){return Object.keys(EQUIP).map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+EQUIP[k].l+'</option>';}).join("");}
+function grabNow(c,nx){var k=EQUIP[eqOf(c.eq)].k;if(!k)return"";if(c.eq==="mix")k=nx&&nx.type==="band"?"your band":"your weights";return"Grab "+k;}
+/* Class styles for Claude-drafted classes. Brand names describe a well-known format only. */
+var STYLES={
+classic:{l:"Classic spin",ai:"a classic indoor cycling class mixing climbs, sprints, jumps and recovery"},
+rhythm:{l:"Rhythm ride (SoulCycle style)",ai:"a rhythm-based party ride: pedal on the beat, choreography like tap-backs, push-ups on the handlebars and side-to-side moves, an arms song with light weights near the end, an emotional climb, and motivating instructor talk"},
+metrics:{l:"Power and metrics (Peloton style)",ai:"a metrics-driven ride where every segment gives exact cadence and resistance targets, structured intervals, a clear warm-up, main set and cool-down, and an optional arms song"},
+beat:{l:"Beat-based performance (CycleBar style)",ai:"a beat-based performance ride with rhythm drills, power pushes measured by effort, a weighted arms track, and a high-energy theatre feel"},
+hiit:{l:"HIIT intervals",ai:"a high-intensity interval class: short all-out efforts (20–40 s) with short recoveries, Tabata blocks and sprint ladders"},
+climb:{l:"Endurance and climbing",ai:"an endurance ride built around long seated and standing climbs, steady heavy resistance and heart-rate zone work, few sprints"},
+tour:{l:"Outdoor road ride",ai:"a virtual outdoor road ride with flats, rolling hills, a big climb, a descent and a final sprint to the finish"},
+low:{l:"Beginner / low impact",ai:"a beginner-friendly, low-impact ride: mostly seated, moderate gears, few jumps, clear form cues and longer recoveries"},
+recovery:{l:"Recovery ride",ai:"an easy recovery ride: light to moderate gears, steady cadence, no all-out efforts, longer stretch at the end"}};
 function isKit(t){return t==="arms"||t==="band";}
 
 /* ---------- Bike type: cues are written in Keiser gears (1–24) and converted for other bikes ---------- */
@@ -339,10 +403,16 @@ peloton:{l:"Peloton",w:"resistance",f:function(g){return Math.round((10+2.5*g)/5
 ic4:{l:"Schwinn IC4 / Bowflex C6",w:"resistance",f:function(g){return Math.round((10+2.5*g)/5)*5;},step:3,pts:" points"},
 echelon:{l:"Echelon",w:"resistance",f:function(g){return Math.max(1,Math.round(g*32/24));},step:1,pts:" levels"},
 icg:{l:"Life Fitness / ICG",w:"level",f:function(g){return Math.max(1,Math.round(g*20/24));},step:1,pts:" levels"},
-knob:{l:"Knob bike, no numbers",w:"resistance",f:function(g){return Math.max(1,Math.round(g/2.4));},knob:true,of:"/10"}
+knob:{l:"Knob bike, no numbers",w:"resistance",f:function(g){return Math.max(1,Math.round(g/2.4));},knob:true,of:"/10"},
+other:{l:"Other"}
 };
+function bikeMax(){try{var n=parseInt(localStorage.getItem("spin.bikemax"),10);return n>=5&&n<=200?n:0;}catch(x){return 0;}}
 function bikeId(){try{var b=localStorage.getItem("spin.bike");return BIKES[b]?b:"keiser";}catch(x){return"keiser";}}
-function bike(){return BIKES[bikeId()];}
+function bike(){
+  var id=bikeId();if(id!=="other")return BIKES[id];
+  var mx=bikeMax();if(!mx)return{l:"Other",w:"resistance",f:BIKES.knob.f,knob:true,of:"/10"};
+  return{l:"Other",w:"resistance",f:function(g){return Math.max(1,Math.round(g*mx/24));},step:Math.max(1,Math.round(mx/24)),pts:mx>=50?" points":" levels"};
+}
 function rng(a,b){var B=bike(),x=B.f(+a),y=b?B.f(+b):x;return(y>x?x+"–"+y:String(x))+(B.of||"");}
 function rel(a,b){var B=bike();
   if(B.knob){var q=function(n){return n==1?"a quarter turn":(n==2?"a half turn":n+" quarter turns");};return b?a+"–"+b+" quarter turns":q(+a);}
@@ -406,7 +476,7 @@ function store(){try{var d=JSON.parse(localStorage.getItem(DKEY)||"null");if(d&&
 function saveStore(d){try{localStorage.setItem(DKEY,JSON.stringify({v:1,edits:d.edits,custom:d.custom}));return true;}catch(x){return false;}}
 function prep(raw,extra){
   var songs=(raw.songs||[]).map(function(a){return{seg:a[0]||"",title:a[1]||"",artist:a[2]||"",len:a[3]||"0:00",sec:secs(a[3]),cue:a[4]||"",ch:a[5]||"",type:typeOf(a[0]||"")};}).filter(function(s){return s.sec>0;});
-  var c={id:raw.id,name:raw.name||"Untitled class",eq:raw.eq==="band"?"band":"db",lib:raw.lib||"",songs:songs,raw:raw};
+  var c={id:raw.id,name:raw.name||"Untitled class",eq:eqOf(raw.eq),lib:raw.lib||"",songs:songs,raw:raw};
   for(var k in extra)c[k]=extra[k];
   c.total=songs.reduce(function(t,s){return t+s.sec;},0);return c;
 }
@@ -430,7 +500,7 @@ function navShut(){try{return localStorage.getItem("spin.nav")==="shut";}catch(x
 function nav(active){
   var shut=navShut();
   return '<nav class="nav'+(shut?' shut':'')+'" aria-label="Sections"><button class="tog" data-act="navtog" aria-expanded="'+(!shut)+'" aria-controls="navl" aria-label="'+(shut?'Show menu':'Hide menu')+'">'+(shut?'☰':'‹ Hide')+'</button><div id="navl">'+
-  [["classes","Classes"],["music","Music"],["gear","Gear"],["tips","Tips"]].map(function(p){return '<button data-go="'+p[0]+'"'+(active===p[0]?' aria-current="page"':'')+'>'+p[1]+'</button>';}).join("")+
+  [["classes","Classes"],["new","New class"],["music","Music"],["gear","Gear"],["tips","Tips"]].map(function(p){return '<button '+(p[0]==="new"?'data-act="new"':'data-go="'+p[0]+'"')+(active===p[0]?' aria-current="page"':'')+'>'+p[1]+'</button>';}).join("")+
   '</div></nav>';
 }
 function bar(c){
@@ -439,34 +509,114 @@ function bar(c){
 function bikePick(){
   var cur=bikeId();
   return '<div class="bk"><label for="bike">Your bike</label><select id="bike">'+Object.keys(BIKES).map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+e(BIKES[k].l)+'</option>';}).join("")+'</select>'+
-  (cur==="keiser"?'':'<p>Cues are written for Keiser gears and converted to your bike. Treat the numbers as a starting point.</p>')+'</div>';
+  (cur==="other"?'<label for="bikemax" style="margin-top:10px">Highest resistance level on your bike</label><input id="bikemax" type="number" inputmode="numeric" min="5" max="200" value="'+(bikeMax()||"")+'" placeholder="Like 20, 32 or 100. Blank: ride by feel">':'')+
+  (cur==="keiser"?'':'<p>Cues are written for Keiser gears and converted to your bike'+(cur==="other"&&!bikeMax()?' as effort out of 10':'')+'. Treat the numbers as a starting point.</p>')+'</div>';
 }
-function viewClasses(){
+/* Groups start collapsed on each visit; ones you open stay open until you leave the app. */
+function grpOpen(g){try{return sessionStorage.getItem("spin.grp."+g)==="open";}catch(x){return false;}}
+function favs(){try{var f=JSON.parse(localStorage.getItem("spin.favs")||"[]");return Array.isArray(f)?f:[];}catch(x){return[];}}
+function isFav(id){return favs().indexOf(id)>-1;}
+function toggleFav(id){var f=favs(),i=f.indexOf(id);if(i>-1)f.splice(i,1);else f.push(id);try{localStorage.setItem("spin.favs",JSON.stringify(f));}catch(x){}}
+function favBtn(c){var on=isFav(c.id);return '<button class="fav" data-act="fav" data-id="'+e(c.id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove '+e(c.name)+' from favorites':'Add '+e(c.name)+' to favorites')+'">'+(on?'★':'☆')+'</button>';}
+function card(c){
   var last=getLast();
-  app.innerHTML='<div class="top"><h1>Spin class coach</h1></div>'+bikePick()+
-  allClasses().map(function(c){
-    return '<button class="cls" data-go="class-'+e(c.id)+'"><span class="n">'+c.num+'</span><span style="flex:1"><h2>'+e(c.name)+'</h2>'+
-    '<span class="meta"><span>'+eqLabel(c)+'</span><span>'+c.songs.length+' songs</span><span>'+Math.round(c.total/60)+' min music</span>'+(c.custom?'<span class="mine">Your class</span>':'')+(c.edited?'<span class="mine">Edited</span>':'')+(c.id===last?'<span class="last">Last opened</span>':'')+'</span>'+bar(c)+'</span></button>';
-  }).join("")+'<button class="ghost" data-act="new">+ New class</button>'+nav("classes");
-  window.scrollTo(0,0);
+  return '<div class="cw"><button class="cls" data-go="class-'+e(c.id)+'"><span class="n">'+c.num+'</span><span style="flex:1"><h2>'+e(c.name)+'</h2>'+
+  '<span class="meta"><span>'+c.songs.length+' songs · '+Math.round(c.total/60)+' min</span>'+(c.custom?'<span class="mine">Yours</span>':'')+(c.edited?'<span class="mine">Edited</span>':'')+(c.id===last?'<span class="last">Last opened</span>':'')+'</span>'+bar(c)+'</span></button>'+favBtn(c)+'</div>';
 }
-function viewClass(id){
+function viewClasses(keep){
+  var last=getLast(),all=allClasses(),y=window.scrollY,fl=favs(),fc=fl.map(function(id){for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i];return null;}).filter(Boolean);
+  app.innerHTML='<div class="top"><h1>Spin class coach</h1></div>'+bikePick()+
+  '<section class="favs" aria-labelledby="favh"><h2 id="favh">Favorites</h2>'+(fc.length?fc.map(card).join(""):'<p class="lib">Tap ☆ on any class to keep it here.</p>')+'</section>'+
+  [["w","Weights","Dumbbells, bars, wrist weights, gloves"],["band","Bands","Light + heavy bands"],["mix","Mixed","Ball or more than one kind"],["none","Ride only","No equipment"]].map(function(g){
+    var list=all.filter(function(c){return EQUIP[c.eq].g===g[0];});if(!list.length)return"";
+    return '<details class="grp" data-g="'+g[0]+'"'+(grpOpen(g[0])?' open':'')+'><summary><span>'+g[1]+'</span><small>'+list.length+' classes · '+g[2]+'</small></summary>'+
+    list.map(card).join("")+'</details>';
+  }).join("")+'<button class="ghost" data-act="new">+ New class</button>'+nav("classes");
+  window.scrollTo(0,keep?y:0);
+}
+function viewClass(id,keep){
   var c=find(id);if(!c){location.hash="classes";return;}
-  setLast(id);
+  setLast(id);var y=window.scrollY;if(pick&&pick.id!==id)pick=null;var pk=!!pick;
   var present={};c.songs.forEach(function(s){present[s.type]=1;});
   app.innerHTML='<button class="back" data-go="classes">‹ All classes</button>'+
-  '<div class="hero"><h1>Class '+c.num+': '+e(c.name)+'</h1><p>'+eqLabel(c)+' · '+c.songs.length+' songs · about '+Math.round(c.total/60)+' min of music, plus off-bike stretching to reach 50.</p>'+(c.lib?'<p class="lib">Playlist: '+e(c.lib)+(musicId()?' · <a class="ml" href="'+e(MUSIC[musicId()].u(c.lib))+'" target="_blank" rel="noopener">Find in '+MUSIC[musicId()].l+' ›</a>':'')+'</p>':'')+bar(c)+
-  '<div class="legend">'+Object.keys(TYPES).filter(function(k){return present[k];}).map(function(k){return '<span class="chip" style="color:'+TYPES[k].c+'">'+TYPES[k].l+'</span>';}).join("")+'</div></div>'+
+  '<div class="hero cw">'+favBtn(c)+'<h1>Class '+c.num+': '+e(c.name)+'</h1><p>'+eqLabel(c)+' · '+c.songs.length+' songs · about '+Math.round(c.total/60)+' min of music, plus stretching off the bike.</p>'+(c.lib?'<p class="lib">Playlist: '+e(c.lib)+(musicId()?' · <a class="ml" href="'+e(MUSIC[musicId()].u(c.lib))+'" target="_blank" rel="noopener">Find in '+MUSIC[musicId()].l+' ›</a>':'')+'</p>':'')+bar(c)+
+  '<div class="legend">'+(function(){var seen={};return Object.keys(TYPES).filter(function(k){if(!present[k]||seen[TYPES[k].l])return false;seen[TYPES[k].l]=1;return true;}).map(function(k){return '<span class="chip" style="color:'+TYPES[k].c+'">'+TYPES[k].l+'</span>';}).join("");})()+'</div></div>'+
   (c.songs.length?'<button class="go" data-go="run-'+e(c.id)+'">Start class mode</button>':'')+
   (!musicId()?'<p class="lib" style="margin:-2px 0 12px">Pick your music app on the <a class="ml" href="#music">Music</a> page to get Play links for each song.</p>':'')+
   (mcp&&musicId()==="spotify"?'<div class="card"><button class="sec" style="width:100%" data-act="spbuild" data-id="'+e(c.id)+'">Build on Spotify</button><div id="spout" class="lib" role="status"></div></div>':'')+
   '<div class="pair"><button class="sec" data-go="edit-'+e(c.id)+'">Edit class</button><button class="sec" data-act="copy" data-id="'+e(c.id)+'">Copy as new</button></div>'+
+  (ai&&!pk?'<button class="ghost" data-act="pkon" data-id="'+e(c.id)+'">Change parts with Claude</button>':'')+
+  (pk?pickPanel(c):'')+
   c.songs.map(function(s,i){
     var t=TYPES[s.type];
-    return '<div class="row"><div class="i">'+(i+1)+'</div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span>'+(isKit(s.type)||s.type==="abs"?'<span class="seg">'+e(focusOf(s.seg))+'</span>':'<span class="seg">'+e(s.seg)+'</span>')+'</div>'+
+    if(pk&&!pick.res)return '<label class="row pkr"><div class="i"><input type="checkbox" data-pk="'+i+'"'+(pick.sel[i]?' checked':'')+' aria-label="Select song '+(i+1)+', '+e(s.title)+'"></div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span><span class="seg">'+e(s.seg)+'</span></div><div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div></div></label>';
+    return '<div class="row"><div class="i">'+(i+1)+'</div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span>'+(isKit(s.type)||s.type==="abs"?'<span class="seg">'+e(focusOf(s.seg))+'</span>':(s.seg.toLowerCase()===t.l.toLowerCase()?'':'<span class="seg">'+e(s.seg)+'</span>'))+'</div>'+
     '<div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div>'+(gearEvents(s).length?'<div class="gp">Gear prompts at '+gearEvents(s).map(function(x){return mmss(x.t);}).join(" · ")+'</div>':'')+songLink(s)+'</div></div>';
   }).join("")+nav("classes");
-  window.scrollTo(0,0);
+  window.scrollTo(0,keep?y:0);
+}
+
+/* ---------- Ask Claude: draft a class from a description, or rework chosen songs ---------- */
+var ai=null,LENS=[15,20,30,45,50,60,75,90];
+try{if(window.claude&&window.claude.use)window.claude.use("sample").then(function(x){ai=x;if(!x)return;if(/^#class-/.test(location.hash))route();else if(draft&&draft.isNew&&document.getElementById("edf"))drawEdit();}).catch(function(){});}catch(x){}
+var STYLE='House style for these 50-minute indoor cycling classes on Keiser M3 bikes (gears 1–24):\n'+
+'- Use real, released songs with their real artists. Give each length as m:ss; put ≈ in front if you are not sure of the exact length. Unless told otherwise, aim for 45–52 minutes of music, usually 12–18 songs.\n'+
+'- Structure: warm-up, then alternate rides, climbs, sprints, jumps and recovery, with arm songs spread out (3–4 in a 45–60 minute class, 1–2 in a 20–30 minute class, none under 20 minutes), 1 ab song if there is room, and a cool-down last.\n'+
+'- Segment names: "Warm-up", "Flat road", "Seated climb", "Standing climb", "Hill climb", "Sprints", "Final sprint", "Final push", "Recovery", "Jumps", "Abs", "Cool-down". Arm songs start with "Arms 1: biceps" style names for weights (dumbbells, bar, wrist weights, gloves, ball), or "Bands 1: shoulders + upper back (light)" style names for band songs. Ride-only classes have no arm songs.\n'+
+'- Gear ranges: light 6–9 at 85–95 RPM, moderate 10–13, heavy 14–17 at 65–75 RPM, climb 18–22 at 55–70 RPM, sprint 8–12 at 100–110 RPM, jumps 12–15, arms or bands 9–11, abs 12–14. Always write resistance as "Gear N–M".\n'+
+'- Cues are one or two short sentences in the voice of an instructor, e.g. "Gear 14–17, 70 RPM, add 1 gear every chorus. Grab weights in the last 20 s". End the song before an arm song with "Grab weights in the last 20 s" (or the bar, ball or gloves; wrist weights stay on) or "Pull the light band off the bars in the last 20 s" / heavy band (bands). End arm songs with "Rack weights at the end" or "Drape the band back".\n'+
+'- Ab cue: "'+AB+'".\n'+
+'- Optional sixth field: exact gear changes as "m:ss +1, m:ss -2" or "m:ss stand up"; use "" when not needed.\n'+
+'Each song is an array: ["segment","title","artist","m:ss","cue","gear changes"].';
+function okSong(a){return Array.isArray(a)&&a.length>=5&&a.slice(0,5).every(function(x){return typeof x==="string";})&&a[1].trim()&&secs(a[3]);}
+function cleanSong(a){var o=a.slice(0,5).map(function(x){return String(x).trim().slice(0,600);});var ch=typeof a[5]==="string"?a[5].trim().slice(0,200):"";if(ch)o.push(ch);return o;}
+function aiErr(er){var c=er&&er.code;return c==="rate_limited"?"Claude is busy right now. Wait a minute and try again.":(c==="not_granted"?"Asking Claude isn't allowed here.":"Claude couldn't do that: "+((er&&er.message)||"unknown error")+".");}
+function aiGenerate(){
+  var mins=draft.aiLen||45,q=(draft.aiq||"").trim(),st=document.getElementById("aist"),btn=document.querySelector('[data-act="aigen"]');
+  if(!q){st.textContent="Describe the class first, like 90s hip-hop with lots of climbs.";return;}
+  btn.disabled=true;btn.textContent="Claude is building your class…";st.textContent="This takes about half a minute.";
+  var prompt=STYLE+'\n\nClass style: '+STYLES[draft.aiStyle||"classic"].ai+'.\n\nThe equipment for this class is '+EQUIP[eqOf(draft.raw.eq)].ai+', unless the request below asks for different equipment. Allowed "eq" values: '+Object.keys(EQUIP).map(function(k){return k+' ('+EQUIP[k].ai+')';}).join('; ')+'.\n\nThe class must be '+mins+' minutes long: the song lengths must add up to between '+(mins-2)+' and '+(mins+1)+' minutes, including warm-up and cool-down.\n\nRequest from the instructor:\n"""'+q.slice(0,1500)+'"""\n\nReturn only JSON: {"name":"short class name","eq":"one of the allowed eq values","lib":"suggested playlist name","songs":[ ...song arrays in class order... ]}';
+  ai.json(prompt,{modelTier:"default"}).then(function(v){
+    var songs=(v&&Array.isArray(v.songs)?v.songs:[]).filter(okSong).map(cleanSong);
+    if(!songs.length)throw{message:"no usable songs came back"};
+    var r=draft.raw;r.name=String(v.name||r.name||"").slice(0,80);r.eq=EQUIP[v.eq]?v.eq:eqOf(r.eq);r.lib=String(v.lib||"").slice(0,120);
+    r.songs=songs.map(function(a){while(a.length<6)a.push("");return a;});
+    var tot=draftTotal()/60;draft.aiNote="Claude drafted "+songs.length+" songs ("+mmss(draftTotal())+" of music for a "+mins+" minute class)."+(Math.abs(tot-mins)>3?" That's off from "+mins+" minutes, so add or remove a song, or create again.":"")+" Check the songs and lengths, change anything you like, then save.";
+    drawEdit();
+  }).catch(function(er){btn.disabled=false;btn.textContent="Create with Claude";st.textContent=aiErr(er);});
+}
+var pick=null;
+function pickPanel(c){
+  var n=Object.keys(pick.sel).length;
+  if(pick.res){
+    return '<div class="card pk"><h2>Suggested changes</h2>'+(pick.res.note?'<p>'+e(pick.res.note)+'</p>':'')+
+    pick.res.list.map(function(x){var o=c.songs[x.i];return '<div class="chg"><b>'+(x.i+1)+'.</b> <s>'+e(o.title)+'</s> → <b>'+e(x.song[1])+'</b> · '+e(x.song[2])+' · '+e(x.song[3])+'<div class="cue">'+e(x.song[0])+': '+e(conv(x.song[4]))+'</div></div>';}).join("")+
+    '<div class="pair" style="margin:12px 0 0"><button class="sec" data-act="pkapply">Apply changes</button><button class="sec" data-act="pkretry">Try again</button></div><button class="back" data-act="pkoff">Discard</button></div>';
+  }
+  return '<div class="card pk"><h2>Change parts</h2><p id="pkn">'+(n?n+' song'+(n>1?'s':'')+' selected.':'Tick the songs to change, or leave them all unticked to rework the whole class.')+'</p>'+
+  '<label class="lb2" for="pkf">What should change?</label><textarea id="pkf" placeholder="Make these harder, swap in 90s songs, more standing work…">'+e(pick.fb)+'</textarea>'+
+  '<p class="lib" id="pkst" role="status">'+e(pick.msg||"")+'</p>'+
+  '<div class="pair" style="margin:10px 0 0"><button class="sec" data-act="pkgo"'+(pick.busy?' disabled':'')+'>'+(pick.busy?'Claude is working…':'Suggest changes')+'</button><button class="sec" data-act="pkoff">Cancel</button></div></div>';
+}
+function pickAsk(c){
+  var idx=Object.keys(pick.sel).map(Number).sort(function(a,b){return a-b;});if(!idx.length)idx=c.songs.map(function(s,i){return i;});
+  if(!pick.fb.trim()){pick.msg="Say what you want changed first.";viewClass(c.id,true);return;}
+  pick.busy=true;pick.msg="";viewClass(c.id,true);
+  var cls=c.songs.map(function(s,i){return[i,s.seg,s.title,s.artist,s.len,s.cue,s.ch];});
+  var prompt=STYLE+'\n\nHere is the current class "'+c.name+'" ('+EQUIP[eqOf(c.eq)].ai+'). Each row is [index, segment, title, artist, length, cue, gear changes]:\n'+JSON.stringify(cls)+
+  '\n\nThe instructor selected songs at indexes '+JSON.stringify(idx)+' and gave this feedback:\n"""'+pick.fb.trim().slice(0,1500)+'"""\n\nRewrite only the selected songs to follow the feedback, keeping the rest of the class flowing (energy, equipment pick-up and put-down cues). You may keep a song and only change its cue or segment. Return only JSON: {"note":"one sentence on what you changed","songs":[{"i":index,"song":[segment,title,artist,length,cue,gear changes]}]} with one entry per selected index.';
+  ai.json(prompt,{modelTier:"default"}).then(function(v){
+    var list=(v&&Array.isArray(v.songs)?v.songs:[]).filter(function(x){return x&&idx.indexOf(x.i)>-1&&okSong(x.song);}).map(function(x){return{i:x.i,song:cleanSong(x.song)};});
+    if(!list.length)throw{message:"no usable changes came back"};
+    pick.busy=false;pick.res={note:String(v.note||"").slice(0,300),list:list};viewClass(c.id,true);
+  }).catch(function(er){pick.busy=false;pick.msg=aiErr(er);viewClass(c.id,true);});
+}
+function pickApply(c){
+  var r=cloneRaw(c.raw);pick.res.list.forEach(function(x){var a=x.song.slice();while(a.length<6)a.push("");r.songs[x.i]=a;});
+  r.songs=r.songs.map(function(a){var o=a.slice(0,5);if((a[5]||"").trim())o.push(a[5]);return o;});
+  var d=store();if(c.builtin)d.edits[c.id]=r;else{d.custom=d.custom.map(function(x){return x.id===c.id?r:x;});}
+  if(!saveStore(d)){pick.msg="This browser would not save the change.";pick.res=null;viewClass(c.id,true);return;}
+  pick=null;viewClass(c.id);
 }
 
 /* ---------- Class editor ---------- */
@@ -506,9 +656,11 @@ function drawEdit(){
   var r=draft.raw,n=r.songs.length;
   var title=draft.isNew?"New class":"Edit class";
   app.innerHTML='<form class="ed" id="edf" novalidate><button type="button" class="back" data-act="cancel">‹ Cancel</button>'+
-  '<div class="top"><h1>'+title+'</h1></div>'+
+  '<div class="top"><h1>'+title+'</h1><button type="submit" class="sec">Save</button></div>'+
+  (ai&&draft.isNew?'<div class="card"><h2>Describe your class</h2><p>Say what you want and Claude drafts the whole class: songs, segments, gears and cues. You can change anything before saving.</p><label for="aisty">Class style</label><select id="aisty">'+Object.keys(STYLES).map(function(k){return '<option value="'+k+'"'+(k===(draft.aiStyle||"classic")?' selected':'')+'>'+STYLES[k].l+'</option>';}).join("")+'</select><label for="aieq">Equipment</label><select id="aieq">'+eqOptions(eqOf(draft.raw.eq))+'</select><label for="ailen">Class length</label><select id="ailen">'+LENS.map(function(m){return '<option value="'+m+'"'+(m===(draft.aiLen||45)?' selected':'')+'>'+m+' min</option>';}).join("")+'</select><label for="aiq">Your class</label><textarea id="aiq" placeholder="50 minutes of 90s hip-hop, lots of climbs, bands for arms">'+e(draft.aiq||"")+'</textarea>'+
+  '<button type="button" class="sec" style="width:100%;margin-top:10px" data-act="aigen">'+(draft.raw.songs.some(function(x){return x[1];})?'Create again with Claude':'Create with Claude')+'</button><p class="lib" id="aist" role="status">'+e(draft.aiNote||"")+'</p></div>':'')+
   '<div class="card"><label for="nm" style="margin-top:0">Class name</label><input id="nm" data-k="name" value="'+e(r.name)+'" placeholder="Throwback hip-hop" autocomplete="off">'+
-  '<label for="eq">Equipment</label><select id="eq" data-k="eq"><option value="db"'+(r.eq==="db"?' selected':'')+'>5 lb dumbbells</option><option value="band"'+(r.eq==="band"?' selected':'')+'>Light + heavy bands</option></select>'+
+  '<label for="eq">Equipment</label><select id="eq" data-k="eq">'+eqOptions(eqOf(r.eq))+'</select>'+
   '<label for="lb">Spotify playlist name</label><input id="lb" data-k="lib" value="'+e(r.lib)+'" autocomplete="off"></div>'+
   '<div class="sum"><span>'+n+' songs</span><span>Music <b id="tt">'+mmss(draftTotal())+'</b></span></div>'+
   '<datalist id="segs">'+SEGS.map(function(s){return '<option value="'+e(s)+'">';}).join("")+'</datalist>'+
@@ -519,7 +671,7 @@ function drawEdit(){
   '<button type="submit" class="go save">Save class</button>'+
   (draft.builtin&&draft.edited?'<button type="button" class="sec" style="width:100%;margin-bottom:14px" data-act="reset">Reset to original</button>':'')+
   (draft.custom?'<button type="button" class="sec" style="width:100%;margin-bottom:14px" data-act="delclass">Delete class</button>':'')+
-  '</form>'+nav("classes");
+  '</form>'+nav(draft.isNew?"new":"classes");
 }
 function edInput(t){
   if(t.dataset.k){draft.raw[t.dataset.k]=t.value;return;}
@@ -530,6 +682,7 @@ function edInput(t){
 }
 function edAct(a,b){
   var s=draft.raw.songs,i=+b.dataset.i;
+  if(a==="aigen"){aiGenerate();return;}
   if(a==="add"){var lt=s.length?s[s.length-1][3]:"3:30";s.push(["Flat road","","",secs(lt)?lt.replace("≈",""):"3:30","",""]);drawEdit();var f=document.getElementById("f"+(s.length-1)+"_1");if(f){f.scrollIntoView({block:"center"});f.focus();}return;}
   if(a==="up"&&i>0){s.splice(i-1,0,s.splice(i,1)[0]);drawEdit();focusBtn("up",i-1);return;}
   if(a==="down"&&i<s.length-1){s.splice(i+1,0,s.splice(i,1)[0]);drawEdit();focusBtn("down",i+1);return;}
@@ -663,7 +816,7 @@ function upd(){
   clk.textContent=mmss(run.left);rem.textContent=mmss(remaining());
   var s=run.c.songs[run.idx];pg.style.width=(100-run.left/s.sec*100)+"%";
   var nx=run.c.songs[run.idx+1];
-  if(nx&&run.left<=20&&isKit(nx.type)){gr.innerHTML='<div class="grab">'+(run.c.eq==="db"?"Grab your weights now":"Grab your band now")+'</div>';}else{gr.innerHTML="";}
+  if(nx&&run.left<=20&&isKit(nx.type)){var gt=run.c.eq==="wrist"?"":grabNow(run.c,nx);gr.innerHTML=gt?'<div class="grab">'+e(gt)+' now</div>':"";}else{gr.innerHTML="";}
 }
 function finish(){run.done=true;run.on=false;stopTimer();sleep();beep(660,.4);buzz();say("Class complete. Great work. Time to stretch.");drawRun();}
 function go(delta){
@@ -677,7 +830,7 @@ function go(delta){
 function warn(){
   var nx=run.c.songs[run.idx+1];run.warned=true;
   if(!nx||run.c.songs[run.idx].sec<25)return;
-  say("10 seconds. Next up: "+nx.seg+"."+(isKit(nx.type)?(run.c.eq==="db"?" Grab your weights.":" Grab your band."):""));
+  say("10 seconds. Next up: "+nx.seg+"."+(isKit(nx.type)&&grabNow(run.c,nx)&&run.c.eq!=="wrist"?" "+grabNow(run.c,nx)+".":""));
 }
 function tick(){
   var now=Date.now(),dt=(now-run.t0)/1000;run.t0=now;
@@ -711,6 +864,7 @@ peloton:["Turn the knob right to add resistance and left to take it away. The nu
 ic4:["Turn the knob right to add resistance. The level shows on the console.","Press the knob down to stop the flywheel."],
 echelon:["Use the right-hand shifter buttons or the knob to change resistance. The level shows on the console.","Pull back hard on the brake to stop the flywheel."],
 icg:["Use the lever or knob by the console to change level. The level shows on the console.","Push the red emergency brake to stop the flywheel."],
+other:["Enter your bike\'s highest resistance level on this page and every cue scales to it. Leave it blank to ride by feel, out of 10."],
 knob:["There are no numbers, so ride by feel: 1/10 is no load, 10/10 is barely turning.","A quarter turn of the knob is about one step up in the cues.","Press the knob down to stop the flywheel."]};
 var GEN=["The numbers here are converted from Keiser gears, so they are starting points. Adjust until the effort matches the RPE in the cue.","The flywheel is fixed on most spin bikes, so the pedals keep turning. Never stop pedaling abruptly.","Saddle at hip height with a slight knee bend at the bottom of the stroke."];
 function viewGear(){
@@ -724,9 +878,9 @@ function viewGear(){
 }
 function viewTips(){
   app.innerHTML='<div class="top"><h1>Arms, abs, bands</h1></div>'+
-  '<div class="card"><h2>Dumbbells (classes 1–5)</h2><ul><li>Set 5 lb dumbbells on the floor beside the front of the bike before class. Keep one hand on the bars when picking them up.</li><li>Hold '+conv('gear 9–11')+' at 75–85 RPM so the flywheel cannot run away with your legs.</li><li>Move on the beat: 2 counts up, 2 down for strength, single count on the chorus for burn.</li><li>Core braced, shoulders down and back, slight bend in the elbows.</li><li>Rack the weights in the first 15 seconds of the next song and add resistance right away.</li></ul></div>'+
-  '<div class="card"><h2>Resistance bands (classes 6–10)</h2><ul><li>Each rider needs a light band and a heavy band. Check for nicks or tears first.</li><li>Drape both over the handlebars between band songs. Keep loose ends away from the pedals and flywheel.</li><li>No foot anchors. Every move is held by the hands, the back or a thigh.</li><li>Wrap the band around your hands to make a move harder. Give it slack to make it easier.</li></ul></div>'+
-  '<div class="card"><h2>Ab songs</h2><ul><li>'+conv('Gear 12–14')+' at 70–80 RPM so the bike is steady enough to ride hands-free. Beginners keep fingertips on the bars.</li><li>Verses: oblique twists, hands at chest, 2 counts each way.</li><li>Chorus: side crunches, hands behind the head, elbow toward the hip.</li><li>Last 30 seconds: hover just above the saddle, hips back, core tight.</li></ul></div>'+
+  '<div class="card"><h2>Dumbbells</h2><ul><li>Set 5 lb dumbbells on the floor beside the front of the bike before class. Keep one hand on the bars when picking them up.</li><li>Hold '+conv('gear 9–11')+' at 75–85 RPM so the flywheel cannot run away with your legs.</li><li>Move on the beat: 2 counts up, 2 down for strength, single count on the chorus for burn.</li><li>Core braced, shoulders down and back, slight bend in the elbows.</li><li>Rack the weights in the first 15 seconds of the next song and add resistance right away.</li></ul></div>'+
+  '<div class="card"><h2>Resistance bands</h2><ul><li>Each rider needs a light band and a heavy band. Check for nicks or tears first.</li><li>Drape both over the handlebars between band songs. Keep loose ends away from the pedals and flywheel.</li><li>No foot anchors. Every move is held by the hands, the back or a thigh.</li><li>Wrap the band around your hands to make a move harder. Give it slack to make it easier.</li></ul></div>'+
+  '<div class="card"><h2>Other gear</h2><ul><li>Weighted bar: rest it across the handlebars between arm songs and keep one hand on it as you sit up.</li><li>Wrist weights and weighted gloves stay on all class, so there is nothing to grab. Go straight into the moves.</li><li>Mini ball: squeeze it between your palms at chest height for presses and twists, and tuck it between the handlebars when you\'re done.</li><li>Mixed classes use dumbbells for Arms songs and bands for Bands songs. Set both up before you start.</li></ul></div>'+'<div class="card"><h2>Ab songs</h2><ul><li>'+conv('Gear 12–14')+' at 70–80 RPM so the bike is steady enough to ride hands-free. Beginners keep fingertips on the bars.</li><li>Verses: oblique twists, hands at chest, 2 counts each way.</li><li>Chorus: side crunches, hands behind the head, elbow toward the hip.</li><li>Last 30 seconds: hover just above the saddle, hips back, core tight.</li></ul></div>'+
   '<div class="card"><h2>Class mode</h2><ul><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
   '<div class="card"><h2>Before you ride</h2><p>Song lengths marked ≈ are estimates, so check them in Spotify. Many tracks are explicit. Use clean versions if your class needs them. Spotify only lets me put playlists together in its own order, so drag songs into the order shown for each class.</p></div>'+nav("tips");
   window.scrollTo(0,0);
@@ -736,6 +890,7 @@ function route(){
   var h=location.hash.slice(1),m;
   if(run&&!/^run-/.test(h)){stopTimer();sleep();hush();run=null;}else stopTimer();
   if(!/^edit-/.test(h))draft=null;
+  if(pick&&h!=="class-"+pick.id)pick=null;
   if(m=/^class-([a-z0-9]+)$/.exec(h))return viewClass(m[1]);
   if(m=/^run-([a-z0-9]+)$/.exec(h))return viewRun(m[1]);
   if(m=/^edit-([a-z0-9]+)$/.exec(h))return viewEdit(m[1]);
@@ -751,6 +906,10 @@ document.addEventListener("click",function(ev){
     if(a==="new"){startNew();return;}
     if(a==="copy"){copyClass(b.dataset.id);return;}
     if(a==="navtog"){var sh=!navShut();try{localStorage.setItem("spin.nav",sh?"shut":"open");}catch(x){}var n=document.querySelector(".nav");if(n){n.classList.toggle("shut",sh);b.setAttribute("aria-expanded",String(!sh));b.setAttribute("aria-label",sh?"Show menu":"Hide menu");b.textContent=sh?"☰":"‹ Hide";}return;}
+    if(a==="fav"){ev.preventDefault();toggleFav(b.dataset.id);if(/^#class-/.test(location.hash))viewClass(b.dataset.id,true);else viewClasses(true);var nb=document.querySelector('.fav[data-id="'+b.dataset.id+'"]');if(nb)nb.focus({preventScroll:true});return;}
+    if(a==="pkon"){pick={id:b.dataset.id,sel:{},fb:"",busy:false,res:null,msg:""};viewClass(b.dataset.id,true);var f=document.getElementById("pkf");if(f)f.focus({preventScroll:true});return;}
+    if(pick&&/^pk/.test(a)){var pc=find(pick.id);if(!pc)return;
+      if(a==="pkoff"){pick=null;viewClass(pc.id,true);}else if(a==="pkgo"){pickAsk(pc);}else if(a==="pkretry"){pick.res=null;viewClass(pc.id,true);}else if(a==="pkapply"){pickApply(pc);}return;}
     if(a==="svc"){try{localStorage.setItem("spin.music",b.dataset.id);}catch(x){}viewMusic();return;}
     if(a==="spbuild"){var sc=find(b.dataset.id);if(sc)spotifyBuild(sc,b);return;}
     if(draft&&document.getElementById("edf")){ev.preventDefault();edAct(a,b);return;}
@@ -758,8 +917,9 @@ document.addEventListener("click",function(ev){
   }
   var g=b.dataset.go;if(location.hash==="#"+g)route();else location.hash=g;
 });
-document.addEventListener("change",function(ev){if(ev.target.id==="bike"){try{localStorage.setItem("spin.bike",ev.target.value);}catch(x){}route();}});
-document.addEventListener("input",function(ev){if(draft&&ev.target.closest&&ev.target.closest("#edf")&&(ev.target.dataset.k||ev.target.dataset.f))edInput(ev.target);});
+document.addEventListener("toggle",function(ev){var d=ev.target;if(d.classList&&d.classList.contains("grp")){try{sessionStorage.setItem("spin.grp."+d.dataset.g,d.open?"open":"shut");}catch(x){}}},true);
+document.addEventListener("change",function(ev){if(ev.target.id==="ailen"&&draft){draft.aiLen=+ev.target.value;return;}if(ev.target.id==="aisty"&&draft){draft.aiStyle=ev.target.value;return;}if(ev.target.id==="aieq"&&draft){draft.raw.eq=ev.target.value;var q=document.getElementById("eq");if(q)q.value=ev.target.value;return;}if(pick&&ev.target.dataset&&ev.target.dataset.pk!==undefined){var k=ev.target.dataset.pk;if(ev.target.checked)pick.sel[k]=1;else delete pick.sel[k];var n=Object.keys(pick.sel).length,el=document.getElementById("pkn");if(el)el.textContent=n?n+" song"+(n>1?"s":"")+" selected.":"Tick the songs to change, or leave them all unticked to rework the whole class.";return;}if(ev.target.id==="bikemax"){var n=parseInt(ev.target.value,10);try{if(n>=5&&n<=200)localStorage.setItem("spin.bikemax",String(n));else localStorage.removeItem("spin.bikemax");}catch(x){}route();return;}if(ev.target.id==="bike"){try{localStorage.setItem("spin.bike",ev.target.value);}catch(x){}route();}});
+document.addEventListener("input",function(ev){if(ev.target.id==="aiq"&&draft){draft.aiq=ev.target.value;return;}if(ev.target.id==="pkf"&&pick){pick.fb=ev.target.value;return;}if(draft&&ev.target.closest&&ev.target.closest("#edf")&&(ev.target.dataset.k||ev.target.dataset.f))edInput(ev.target);});
 document.addEventListener("submit",function(ev){if(ev.target.id==="edf"){ev.preventDefault();edSave();}});
 window.addEventListener("hashchange",route);
 route();
