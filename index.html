@@ -199,7 +199,14 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .mk:active{border-color:var(--warm)}
 .dimv .dc{font-size:clamp(64px,24vw,200px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
 .dimv .dg{font-size:30px;text-transform:uppercase;letter-spacing:.04em;min-height:36px;text-align:center}
-.dimv .dh{font-family:var(--body,inherit);font-size:15px}
+.dimv .dh{font-family:var(--body,inherit);font-size:15px;background:#000;border-radius:8px;padding:4px 10px;position:relative}
+.dimv .fx{position:absolute;inset:0;background:var(--fc,#f3f1ec);opacity:0;pointer-events:none}
+.dimv .dc,.dimv .dg{position:relative;background:#000;border-radius:16px;padding:4px 18px}
+.dimv .dg:empty{visibility:hidden}
+.dimv.fl .fx{animation:lit 4.5s ease-in-out}
+.dimv.fl .dg{color:var(--fc);border:3px solid var(--fc);font-size:clamp(30px,9vw,56px)}
+@keyframes lit{0%{opacity:0}12%{opacity:1}35%{opacity:.45}58%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){@keyframes lit{0%,100%{opacity:0}5%,90%{opacity:1}}}
 .clock{font-size:clamp(56px,min(26vw,16vh),168px)}
 .nav{overflow-y:auto}
 @media(max-width:380px){:root{--rail:72px}.nav button{font-size:15px;padding:12px 6px}#app{padding-left:12px;padding-right:12px}.top h1,.hero h1{font-size:32px}}
@@ -1084,11 +1091,21 @@ function chime(d){
   buzz();
 }
 var gcT=null;
-function flash(txt,d){var dg=document.getElementById("dgc");if(dg){dg.textContent=txt;setTimeout(function(){var q=document.getElementById("dgc");if(q&&q.textContent===txt)q.textContent="";},5000);}var g=document.getElementById("gc");if(!g)return;g.textContent=txt;g.className="gc "+(d>0?"up":(d<0?"dn":""));g.hidden=false;clearTimeout(gcT);gcT=setTimeout(function(){var h=document.getElementById("gc");if(h)h.hidden=true;},5000);}
+/* Dim screen: lights up in a color for each kind of change, for riders who can't hear the prompts.
+   It fades in and out about once a second, well under the 3 flashes a second safety limit. */
+var FLC={up:"var(--climb)",dn:"var(--warm)",x:"var(--arms)",song:"#f3f1ec",warn:"var(--ride)"};
+var dfT=null;
+function dimFlash(txt,kind){
+  if(!run||!run.dim)return;var dv=document.getElementById("dimv"),dg=document.getElementById("dgc");if(!dv||!dg)return;
+  dv.style.setProperty("--fc",FLC[kind]||FLC.song);dv.classList.remove("fl");void dv.offsetWidth;dv.classList.add("fl");dg.textContent=txt;
+  clearTimeout(dfT);dfT=setTimeout(function(){var a=document.getElementById("dimv"),b=document.getElementById("dgc");if(a)a.classList.remove("fl");if(b)b.textContent="";},4600);
+}
+function flash(txt,d){dimFlash(txt,d==="x"?"x":(d>0?"up":(d<0?"dn":"song")));var g=document.getElementById("gc");if(!g)return;g.textContent=txt;g.className="gc "+(d>0?"up":(d<0?"dn":""));g.hidden=false;clearTimeout(gcT);gcT=setTimeout(function(){var h=document.getElementById("gc");if(h)h.hidden=true;},5000);}
 function songDir(i){var c=run.c,s=c.songs[i],p=c.songs[i-1];if(!p)return 0;var a=gearEnd(p.cue),b=gearNum(s.cue);if(a===null||b===null||Math.abs(b-a)<1)return 0;return b>a?1:-1;}
 function startSong(){
   var s=run.c.songs[run.idx],d=songDir(run.idx);run.ev=0;
   if(d)chime(d);else beep(880,.18),buzz();
+  if(!d)setTimeout(function(){dimFlash("New song: "+s.seg,"song");},0);
   say((d>0?"Gear up. ":(d<0?"Gear down. ":""))+cueText(s));
   return d;
 }
@@ -1129,8 +1146,8 @@ function drawRun(){
   '<p class="lib" id="syn" role="status">'+e(run.smsg||(run.on&&spT?'Following Spotify.':''))+'</p>'+
   '<p class="lib" id="lk" style="text-align:center">'+lockMsg()+'</p>'+
   '<div class="lkc"><button data-act="lockcue" aria-pressed="'+lockCueOn()+'" aria-describedby="lkh">Lock-screen beeps '+(lockCueOn()?'on':'off')+'</button></div>'+
-  '<p class="lib" id="lkh">'+(lockCueOn()?'Beeps keep playing with the phone locked, and the class shows on your lock screen. On a phone that is also playing your music, this pauses the music, so use it when music plays from another phone or the studio speakers.':'Music on this phone? Keep the screen on and tap Dim to black it out. Music on another device? Turn this on to hear gear beeps with the phone locked.')+'</p></div></div>'+
-  '<button class="dimv" id="dimv" data-act="undim"'+(run.dim?'':' hidden')+' aria-label="Screen dimmed. Tap to brighten."><span class="dc" id="dclk">'+mmss(run.left)+'</span><span class="dg" id="dgc"></span><span class="dh">Song '+(run.idx+1)+' of '+c.songs.length+' · tap to brighten</span></button>';
+  '<p class="lib" id="lkh">'+(lockCueOn()?'Beeps keep playing with the phone locked, and the class shows on your lock screen. On a phone that is also playing your music, this pauses the music, so use it when music plays from another phone or the studio speakers.':'Music on this phone? Keep the screen on and tap Dim. The black screen lights up at every change. Music on another device? Turn this on to hear gear beeps with the phone locked.')+'</p></div></div>'+
+  '<button class="dimv" id="dimv" data-act="undim"'+(run.dim?'':' hidden')+' aria-label="Screen dimmed. It lights up at each change. Tap to brighten."><span class="fx" aria-hidden="true"></span><span class="dc" id="dclk">'+mmss(run.left)+'</span><span class="dg" id="dgc"></span><span class="dh">Song '+(run.idx+1)+' of '+c.songs.length+' · lights up at each change · tap to brighten</span></button>';
   upd();
 }
 function upd(){
@@ -1155,6 +1172,7 @@ function go(delta){
 function warn(){
   var nx=run.c.songs[run.idx+1];run.warned=true;
   if(!nx||run.c.songs[run.idx].sec<25)return;
+  dimFlash("10 s · next: "+nx.seg,"warn");
   say("10 seconds. Next up: "+nx.seg+"."+(isKit(nx.type)&&grabNow(run.c,nx)&&run.c.eq!=="wrist"?" "+grabNow(run.c,nx)+".":""));
 }
 function tick(){
@@ -1215,7 +1233,7 @@ function viewTips(){
   '<div class="card"><h2>Dumbbells</h2><ul><li>Set 5 lb dumbbells on the floor beside the front of the bike before class. Keep one hand on the bars when picking them up.</li><li>Hold '+conv('gear 9–11')+' at 75–85 RPM so the flywheel cannot run away with your legs.</li><li>Move on the beat: 2 counts up, 2 down for strength, single count on the chorus for burn.</li><li>Core braced, shoulders down and back, slight bend in the elbows.</li><li>Rack the weights in the first 15 seconds of the next song and add resistance right away.</li></ul></div>'+
   '<div class="card"><h2>Resistance bands</h2><ul><li>Each rider needs a light band and a heavy band. Check for nicks or tears first.</li><li>Drape both over the handlebars between band songs. Keep loose ends away from the pedals and flywheel.</li><li>No foot anchors. Every move is held by the hands, the back or a thigh.</li><li>Wrap the band around your hands to make a move harder. Give it slack to make it easier.</li></ul></div>'+
   '<div class="card"><h2>Other gear</h2><ul><li>Weighted bar: rest it across the handlebars between arm songs and keep one hand on it as you sit up.</li><li>Wrist weights and weighted gloves stay on all class, so there is nothing to grab. Go straight into the moves.</li><li>Mini ball: squeeze it between your palms at chest height for presses and twists, and tuck it between the handlebars when you\'re done.</li><li>Mixed classes use dumbbells for Arms songs and bands for Bands songs. Set both up before you start.</li></ul></div>'+'<div class="card"><h2>Ab songs</h2><ul><li>'+conv('Gear 12–14')+' at 70–80 RPM so the bike is steady enough to ride hands-free. Beginners keep fingertips on the bars.</li><li>Verses: oblique twists, hands at chest, 2 counts each way.</li><li>Chorus: side crunches, hands behind the head, elbow toward the hip.</li><li>Last 30 seconds: hover just above the saddle, hips back, core tight.</li></ul></div>'+
-  '<div class="card"><h2>Class mode</h2><ul><li>After you press Start, the class waits for your music. Tap Music started as the first song begins, or tap Listen so the phone hears it. Inside Claude with Spotify connected, the class follows what Spotify is playing, so songs and prompts stay in step even if a song is longer or shorter than listed.</li><li>Tap Mark change during a song each time the chorus, bridge or move change really hits. Those times replace the estimates for that song from then on, and you can adjust them in Edit class.</li><li>Three quick rising notes mean change your arm, band or ab move. Voice says the new move and it shows on screen. The app places verse, chorus and bridge at the usual points in a song, so set exact times with Timed changes in Edit class if a song is laid out differently.</li><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it. Tap Dim to black out the screen but keep the clock, beeps and voice going. Tap anywhere to brighten it.</li><li>Lock-screen beeps play every gear beep as an audio track, so you still hear them with the phone locked, and the current song and cue show on the lock screen. Phones let only one app play audio at a time, so this pauses music on the same phone. Use it when your music plays from another device. Voice prompts can\'t play while the phone is locked.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
+  '<div class="card"><h2>Class mode</h2><ul><li>After you press Start, the class waits for your music. Tap Music started as the first song begins, or tap Listen so the phone hears it. Inside Claude with Spotify connected, the class follows what Spotify is playing, so songs and prompts stay in step even if a song is longer or shorter than listed.</li><li>Tap Mark change during a song each time the chorus, bridge or move change really hits. Those times replace the estimates for that song from then on, and you can adjust them in Edit class.</li><li>Three quick rising notes mean change your arm, band or ab move. Voice says the new move and it shows on screen. The app places verse, chorus and bridge at the usual points in a song, so set exact times with Timed changes in Edit class if a song is laid out differently.</li><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it. Tap Dim to black out the screen but keep the clock, beeps and voice going. The dimmed screen lights up at every change, so you can see it without hearing it: orange for gear up, teal for gear down, gold for a new arm, band or ab move, blue for the 10-second warning and white for a new song. Tap anywhere to brighten it.</li><li>Lock-screen beeps play every gear beep as an audio track, so you still hear them with the phone locked, and the current song and cue show on the lock screen. Phones let only one app play audio at a time, so this pauses music on the same phone. Use it when your music plays from another device. Voice prompts can\'t play while the phone is locked.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
   '<div class="card"><h2>Before you ride</h2><p>Song lengths marked ≈ are estimates, so check them in Spotify. Many tracks are explicit. Use clean versions if your class needs them. Spotify only lets me put playlists together in its own order, so drag songs into the order shown for each class.</p></div>'+nav("tips");
   window.scrollTo(0,0);
 }
