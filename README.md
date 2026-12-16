@@ -9,6 +9,9 @@ Spin class coach: a phone-sized web app for indoor cycling classes.
 - Move change alerts for arm, band and ab songs: a three-note chime, the new move read aloud and shown on screen
 - Lock-screen beeps: every gear and move beep as an audio track that keeps playing with the phone locked, with the class shown on the lock screen
 - Dim: blacks out the screen during class while the clock, beeps and voice keep going
+- Waits for the music: the class starts when you tap Music started, when the microphone hears the music, or, inside Claude with Spotify connected, when a class song starts playing
+- Spotify sync (inside Claude): follows the song and position Spotify is playing, and pauses when Spotify pauses
+- Mark change: tap at each real chorus, bridge or move change to save exact prompt times for that song
 - Playlist links: each class can open its playlist in Spotify, Apple Music or another app
 - Bike picker (Keiser, Peloton, Schwinn IC4, Echelon, Life Fitness, knob bikes, or any other bike by its top resistance level) that converts gear cues to that bike's scale
 - Edit any class, copy it, or build your own (saved in the browser)

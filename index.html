@@ -193,6 +193,10 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .lkc button[aria-pressed="true"]{border-color:var(--warm);color:var(--warm)}
 .dimv{position:fixed;inset:0;z-index:50;background:#000;border:0;color:#a3a3a3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;padding:20px;font-family:var(--disp)}
 .dimv[hidden]{display:none}
+.wait{text-align:center;display:flex;flex-direction:column;gap:10px}
+.wait .ws{color:var(--ink);font-size:17px;min-height:24px}
+.mk{width:100%;min-height:52px;background:none;border:2px dashed var(--field);border-radius:10px;color:var(--ink);font-size:18px;font-weight:600}
+.mk:active{border-color:var(--warm)}
 .dimv .dc{font-size:clamp(64px,24vw,200px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
 .dimv .dg{font-size:30px;text-transform:uppercase;letter-spacing:.04em;min-height:36px;text-align:center}
 .dimv .dh{font-family:var(--body,inherit);font-size:15px}
@@ -932,6 +936,102 @@ function lockHandlers(){
   h("previoustrack",function(){if(run)runAct("prev");});
 }
 
+/* ---------- Waiting for the music, Spotify sync and marked change times ---------- */
+function norm(t){return String(t).toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g," ").replace(/ - .*$/,"").replace(/&/g,"and").replace(/[^a-z0-9]+/g," ").trim();}
+function walk(o,f,d){if(!o||typeof o!=="object"||d>6)return;Object.keys(o).forEach(function(k){f(k.toLowerCase(),o[k]);walk(o[k],f,(d||0)+1);});}
+function toSec(v,k){if(typeof v==="number")return /ms$/.test(k)||v>2000?v/1000:v;var m=/^(\d+):(\d\d)$/.exec(String(v).trim());return m?+m[1]*60+ +m[2]:(/^\d+$/.test(v)?toSec(+v,k):null);}
+/* Reads Spotify's now-playing answer without assuming one exact shape. */
+function spParse(p,songs){
+  var o=p,txt=typeof p==="string"?p:JSON.stringify(p),names=[],r={playing:null,pos:null,dur:null,idx:-1,name:""};
+  if(typeof p==="string"){try{o=JSON.parse(p);}catch(x){o=null;}}
+  if(o&&typeof o==="object")walk(o,function(k,v){
+    if((k==="name"||k==="title"||k==="track"||k==="track_name"||k==="song")&&typeof v==="string")names.push(v);
+    if((k==="is_playing"||k==="playing")&&typeof v==="boolean"&&r.playing===null)r.playing=v;
+    if(/^(progress|progress_ms|position|position_ms)$/.test(k)&&r.pos===null){var a=toSec(v,k);if(a!==null)r.pos=a;}
+    if(/^(duration|duration_ms)$/.test(k)&&r.dur===null){var b=toSec(v,k);if(b!==null)r.dur=b;}
+  });
+  if(r.playing===null){if(/"?is_playing"?\s*[:=]\s*false|no active|nothing is (currently )?playing|not playing|paused/i.test(txt))r.playing=false;else if(/"?is_playing"?\s*[:=]\s*true|currently playing|now playing/i.test(txt))r.playing=true;}
+  if(r.pos===null){var m=/(\d+):(\d\d)\s*(?:\/|of)\s*(\d+):(\d\d)/.exec(txt);if(m){r.pos=+m[1]*60+ +m[2];r.dur=+m[3]*60+ +m[4];}}
+  var best=-1,bl=0;
+  songs.forEach(function(s,j){var n=norm(s.title);if(n.length<2)return;
+    var hit=names.some(function(x){var y=norm(x);return y===n||(n.length>5&&y.indexOf(n)===0);});
+    if(!hit&&!names.length)hit=new RegExp("(^|[^a-z0-9])"+n.replace(/ /g,"[^a-z0-9]+")+"($|[^a-z0-9])").test(norm(txt).replace(/ /g," "));
+    if(hit&&n.length>bl){best=j;bl=n.length;}});
+  r.idx=best;r.name=names[0]||"";return r;
+}
+var spT=null,spBusy=false,spOk=null;
+function spCan(){return !!(mcp&&musicId()==="spotify");}
+function spStop(){if(spT){clearInterval(spT);spT=null;}}
+function spStart(ms){spStop();if(!spCan())return;spPoll();spT=setInterval(spPoll,ms);}
+function spPoll(){
+  if(spBusy||!run||run.done||!spCan())return;spBusy=true;var asked=Date.now();
+  mcp.callTool("Spotify","get_currently_playing",{}).then(function(res){
+    spBusy=false;if(!run||run.done)return;spOk=true;
+    var r=spParse(res&&res.payload!==undefined?res.payload:res,run.c.songs),lag=(Date.now()-asked)/2000;
+    if(r.idx<0||r.playing===false){
+      if(run.wait)waitNote(r.playing===false||!r.name?"Spotify isn\'t playing yet. Start the playlist.":"Spotify is playing "+r.name+", which isn\'t in this class. Start the class playlist, or tap Music started.");
+      else if(run.on&&r.playing===false){run.spPaused=true;runAct("toggle");noteSync("Spotify paused, so the class paused. It picks up when the music does.");}
+      return;
+    }
+    var s=run.c.songs[r.idx],pos=(r.pos||0)+lag;
+    if(r.dur&&Math.abs(r.dur-s.sec)>2){s.sec=Math.round(r.dur);s.ev=null;}
+    if(run.wait){begin(r.idx,pos,"Synced to Spotify.");return;}
+    if(!run.on){if(run.spPaused){run.spPaused=false;resync(r.idx,pos);runAct("toggle");}return;}
+    var el=s.sec-run.left;if(r.idx!==run.idx||Math.abs(el-pos)>2)resync(r.idx,pos);
+  }).catch(function(er){spBusy=false;var c=er&&er.code;if(c==="not_granted"||c==="server_not_connected"||spOk===null){spOk=false;spStop();if(run&&run.wait)waitNote("Couldn\'t read Spotify here. Tap Music started when your first song begins.");}});
+}
+function resync(j,pos){
+  var c=run.c;if(j!==run.idx){commitMarks();run.idx=j;run.warned=false;}
+  var s=c.songs[j];run.left=Math.max(1,s.sec-pos);run.t0=Date.now();
+  var el=s.sec-run.left,ev=gearEvents(s);run.ev=0;while(run.ev<ev.length&&ev[run.ev].t<=el)run.ev++;
+  if(run.left>10)run.warned=false;
+  drawRun();if(lockLive())lockPlay();
+}
+function noteSync(t){if(run)run.smsg=t;var n=document.getElementById("syn");if(n)n.textContent=t;}
+function waitNote(t){run.wmsg=t;var n=document.getElementById("ws");if(n)n.textContent=t;}
+/* Starts the class clock once the music is playing. */
+function begin(j,pos,msg){
+  stopMic();
+  run.wait=false;run.idx=j;var s=run.c.songs[j];run.left=Math.max(1,s.sec-(pos||0));run.warned=run.left<=10;
+  var el=s.sec-run.left,ev=gearEvents(s);run.ev=0;while(run.ev<ev.length&&ev[run.ev].t<=el)run.ev++;
+  run.on=true;run.t0=Date.now();stopTimer();timer=setInterval(tick,250);wake();
+  chime(songDir(j)||0);say(cueText(s));
+  drawRun();noteSync(msg||"");lockPlay();
+  if(spCan()&&spOk!==false)spStart(6000);
+}
+/* Microphone: starts the class when it hears music begin. */
+var mic=null;
+function stopMic(){if(mic){clearInterval(mic.t);try{mic.stream.getTracks().forEach(function(t){t.stop();});}catch(x){}try{mic.src.disconnect();}catch(x){}mic=null;}}
+function listen(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){waitNote("This browser can\'t use the microphone. Tap Music started instead.");return;}
+  if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)();}catch(x){}}
+  if(!audio){waitNote("Tap Music started when your first song begins.");return;}
+  try{if(audio.resume)audio.resume();}catch(x){}
+  waitNote("Allow the microphone, then start your music.");
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(st){
+    if(!run||!run.wait){st.getTracks().forEach(function(t){t.stop();});return;}
+    var src=audio.createMediaStreamSource(st),an=audio.createAnalyser();an.fftSize=1024;src.connect(an);
+    var buf=new Float32Array(an.fftSize),n=0,base=0,hits=[];
+    mic={stream:st,src:src,t:setInterval(function(){
+      an.getFloatTimeDomainData(buf);var sum=0;for(var i=0;i<buf.length;i++)sum+=buf[i]*buf[i];var rms=Math.sqrt(sum/buf.length);n++;
+      if(n<=10){base+=rms/10;if(n===10)waitNote("Listening. Start your music.");return;}
+      hits.push(rms>Math.max(base*4,.012)?1:0);if(hits.length>10)hits.shift();
+      if(hits.reduce(function(a,b){return a+b;},0)>=8)begin(run.idx,1,"Heard the music. Class started.");
+    },100)};
+  }).catch(function(){waitNote("The microphone is blocked. Tap Music started when your first song begins.");});
+}
+/* Tap to mark: the times you tap replace this song's estimated prompts next time. */
+function commitMarks(){
+  if(!run||!run.marks)return;var i=run.idx,mk=run.marks[i];if(!mk||!mk.length)return;delete run.marks[i];
+  var s=run.c.songs[i],ev=gearEvents(s);mk.sort(function(x,y){return x-y;});mk=mk.filter(function(t,k){return !k||t-mk[k-1]>=2;});
+  var txt=mk.map(function(t,k){var x=ev.length?ev[k%ev.length]:null,lab=!x?(isKit(s.type)||s.type==="abs"?"change move":"+1"):(x.d==="x"||x.d===0?x.b:(x.d>0?"+1":"-1"));return mmss(t)+" "+lab.replace(/[,;]/g," ");}).join(", ");
+  var d=store(),c=run.c,raw=cloneRaw(c.raw);if(!raw.songs[i])return;raw.songs[i][5]=txt;
+  raw.songs=raw.songs.map(function(a){var b=a.slice(0,5);if(a[5])b.push(a[5]);return b;});raw.url=c.raw.url||"";
+  if(c.builtin)d.edits[c.id]=raw;else{d.custom.forEach(function(r,j){if(r.id===c.id)d.custom[j]=raw;});}
+  saveStore(d);c.raw.songs[i]=raw.songs[i];s.ch=txt;s.ev=null;
+  noteSync("Saved "+mk.length+" change time"+(mk.length>1?"s":"")+" for "+s.title+".");
+}
+
 /* ---------- Gear changes: chime plus spoken prompt ---------- */
 function gearNum(cue){var m=/[Gg]ear (\d+)(?:–(\d+))?/.exec(cue);return m?(m[2]?(+m[1]+ +m[2])/2:+m[1]):null;}
 function gearEnd(cue){var m=/[Gg]ear (\d+) to (\d+)/.exec(cue);return m?+m[2]:gearNum(cue);}
@@ -1020,7 +1120,13 @@ function drawRun(){
   '<div class="clock" id="clk" aria-live="off">'+mmss(run.left)+'</div>'+
   '<div class="gc" id="gc" role="status" hidden></div></div><div class="runR"><div class="cuebig">'+e(conv(s.cue))+'</div><div id="grab"></div>'+
   plLink(c,"ml runpl")+'<div class="nextup">'+(nx?'Up next: <b>'+e(nx.title)+'</b> · '+TYPES[nx.type].l:'Last song. Then stretch.')+'</div>'+
-  '<div class="ctl"><button data-act="prev">Back</button><button class="main" data-act="toggle">'+(run.on?'Pause':(run.started?'Resume':'Start'))+'</button><button data-act="next">Skip</button></div>'+
+  (run.wait?'<div class="wait"><p class="ws" id="ws" role="status">'+e(run.wmsg||"Start your music.")+'</p>'+
+   '<p class="lib">The class starts when the music does. '+(spCan()&&spOk!==false?'Watching Spotify for a song from this class, so the class follows the playlist.':'Tap Music started as the first song begins'+(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?', or tap Listen so the phone hears the music start.':'.'))+'</p></div>'+
+   '<div class="ctl"><button data-act="prev">Back</button><button class="main" data-act="musicgo">Music started</button><button data-act="next">Skip</button></div>'+
+   (navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!mic?'<button class="sec" style="width:100%" data-act="listen">Listen for music</button>':'')
+  :'<div class="ctl"><button data-act="prev">Back</button><button class="main" data-act="toggle">'+(run.on?'Pause':(run.started?'Resume':'Start'))+'</button><button data-act="next">Skip</button></div>'+
+   (run.on?'<button class="mk" data-act="mark" aria-describedby="mkh">Mark change</button><p class="lib" id="mkh">Tap when the chorus, bridge or move change really hits. Your taps replace this song\'s estimated times next class.</p>':''))+
+  '<p class="lib" id="syn" role="status">'+e(run.smsg||(run.on&&spT?'Following Spotify.':''))+'</p>'+
   '<p class="lib" id="lk" style="text-align:center">'+lockMsg()+'</p>'+
   '<div class="lkc"><button data-act="lockcue" aria-pressed="'+lockCueOn()+'" aria-describedby="lkh">Lock-screen beeps '+(lockCueOn()?'on':'off')+'</button></div>'+
   '<p class="lib" id="lkh">'+(lockCueOn()?'Beeps keep playing with the phone locked, and the class shows on your lock screen. On a phone that is also playing your music, this pauses the music, so use it when music plays from another phone or the studio speakers.':'Music on this phone? Keep the screen on and tap Dim to black it out. Music on another device? Turn this on to hear gear beeps with the phone locked.')+'</p></div></div>'+
@@ -1036,9 +1142,9 @@ function upd(){
   var nx=run.c.songs[run.idx+1];
   if(nx&&run.left<=20&&isKit(nx.type)){var gt=run.c.eq==="wrist"?"":grabNow(run.c,nx);gr.innerHTML=gt?'<div class="grab">'+e(gt)+' now</div>':"";}else{gr.innerHTML="";}
 }
-function finish(){run.done=true;run.on=false;run.dim=false;stopTimer();sleep();beep(660,.4);buzz();say("Class complete. Great work. Time to stretch.");drawRun();}
+function finish(){commitMarks();spStop();stopMic();run.done=true;run.on=false;run.dim=false;stopTimer();sleep();beep(660,.4);buzz();say("Class complete. Great work. Time to stretch.");drawRun();}
 function go(delta){
-  var c=run.c;run.idx+=delta;
+  commitMarks();var c=run.c;run.idx+=delta;
   if(run.idx<0)run.idx=0;
   if(run.idx>=c.songs.length){finish();return;}
   run.left=c.songs[run.idx].sec;run.warned=false;run.ev=0;
@@ -1057,7 +1163,7 @@ function tick(){
   run.left-=dt;
   if(run.left<=0){
     /* Carry overtime into the next songs so a sleeping phone catches up correctly. */
-    var c=run.c,over=-run.left;
+    commitMarks();var c=run.c,over=-run.left;
     do{run.idx++;if(run.idx>=c.songs.length){finish();return;}run.left=c.songs[run.idx].sec-over;over=-run.left;}while(run.left<=0);
     run.warned=run.left<=10;var d=startSong();drawRun();if(d)flash(d>0?"Gear up":"Gear down",d);fireGear();return;
   }
@@ -1065,17 +1171,22 @@ function tick(){
   fireGear();upd();
 }
 function runAct(a){
-  if(a==="end"){stopTimer();sleep();hush();lockClear();var id=run?run.c.id:getLast();run=null;location.hash="class-"+(id||"1");return;}
+  if(a==="end"){commitMarks();spStop();stopMic();stopTimer();sleep();hush();lockClear();var id=run?run.c.id:getLast();run=null;location.hash="class-"+(id||"1");return;}
   if(a==="prev"){if(run.on)tick();if(run.done)return;go(-1);return;}
   if(a==="dim"){run.dim=true;var dv=document.getElementById("dimv");if(dv){dv.hidden=false;dv.focus();}return;}
   if(a==="undim"){run.dim=false;var dv2=document.getElementById("dimv");if(dv2)dv2.hidden=true;var db=document.querySelector('[data-act="dim"]');if(db)db.focus();return;}
   if(a==="lockcue"){var lo=!lockCueOn();try{localStorage.setItem("spin.lockcue",lo?"on":"off");}catch(x){}if(lo&&run.on)lockPlay();if(!lo)lockClear();drawRun();var lb=document.querySelector('[data-act="lockcue"]');if(lb)lb.focus();return;}
   if(a==="next"){if(run.on)tick();if(run.done)return;go(1);return;}
+  if(a==="musicgo"){begin(run.idx,0,"");return;}
+  if(a==="listen"){listen();var lb2=document.querySelector('[data-act="listen"]');if(lb2)lb2.remove();return;}
+  if(a==="mark"){if(!run.on)return;var ms=run.c.songs[run.idx];(run.marks[run.idx]=run.marks[run.idx]||[]).push(Math.round(ms.sec-run.left));noteSync("Marked "+mmss(ms.sec-run.left)+". "+run.marks[run.idx].length+" this song.");buzz();return;}
   if(a==="voice"){var on=!voiceOn();setVoice(on);drawRun();if(on&&run.on)say(cueText(run.c.songs[run.idx]));return;}
   if(a==="toggle"){
+    if(run.wait)return;
     if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)();}catch(x){audio=null;}}
     if(run.on)tick();if(run.done)return;
-    var first=!run.started;
+    if(!run.started){run.started=true;run.wait=true;run.marks={};run.wmsg="";wake();beep(880,.18);say("Ready. Start your music.");drawRun();if(spCan())spStart(2500);return;}
+    var first=false;
     run.on=!run.on;run.started=true;run.t0=Date.now();
     if(run.on){stopTimer();timer=setInterval(tick,250);beep(880,.18);wake();if(first)say(cueText(run.c.songs[run.idx]));lockPlay();}else{stopTimer();sleep();hush();lockStop();try{if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused";}catch(x){}}
     drawRun();
@@ -1104,14 +1215,14 @@ function viewTips(){
   '<div class="card"><h2>Dumbbells</h2><ul><li>Set 5 lb dumbbells on the floor beside the front of the bike before class. Keep one hand on the bars when picking them up.</li><li>Hold '+conv('gear 9–11')+' at 75–85 RPM so the flywheel cannot run away with your legs.</li><li>Move on the beat: 2 counts up, 2 down for strength, single count on the chorus for burn.</li><li>Core braced, shoulders down and back, slight bend in the elbows.</li><li>Rack the weights in the first 15 seconds of the next song and add resistance right away.</li></ul></div>'+
   '<div class="card"><h2>Resistance bands</h2><ul><li>Each rider needs a light band and a heavy band. Check for nicks or tears first.</li><li>Drape both over the handlebars between band songs. Keep loose ends away from the pedals and flywheel.</li><li>No foot anchors. Every move is held by the hands, the back or a thigh.</li><li>Wrap the band around your hands to make a move harder. Give it slack to make it easier.</li></ul></div>'+
   '<div class="card"><h2>Other gear</h2><ul><li>Weighted bar: rest it across the handlebars between arm songs and keep one hand on it as you sit up.</li><li>Wrist weights and weighted gloves stay on all class, so there is nothing to grab. Go straight into the moves.</li><li>Mini ball: squeeze it between your palms at chest height for presses and twists, and tuck it between the handlebars when you\'re done.</li><li>Mixed classes use dumbbells for Arms songs and bands for Bands songs. Set both up before you start.</li></ul></div>'+'<div class="card"><h2>Ab songs</h2><ul><li>'+conv('Gear 12–14')+' at 70–80 RPM so the bike is steady enough to ride hands-free. Beginners keep fingertips on the bars.</li><li>Verses: oblique twists, hands at chest, 2 counts each way.</li><li>Chorus: side crunches, hands behind the head, elbow toward the hip.</li><li>Last 30 seconds: hover just above the saddle, hips back, core tight.</li></ul></div>'+
-  '<div class="card"><h2>Class mode</h2><ul><li>Three quick rising notes mean change your arm, band or ab move. Voice says the new move and it shows on screen. The app places verse, chorus and bridge at the usual points in a song, so set exact times with Timed changes in Edit class if a song is laid out differently.</li><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it. Tap Dim to black out the screen but keep the clock, beeps and voice going. Tap anywhere to brighten it.</li><li>Lock-screen beeps play every gear beep as an audio track, so you still hear them with the phone locked, and the current song and cue show on the lock screen. Phones let only one app play audio at a time, so this pauses music on the same phone. Use it when your music plays from another device. Voice prompts can\'t play while the phone is locked.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
+  '<div class="card"><h2>Class mode</h2><ul><li>After you press Start, the class waits for your music. Tap Music started as the first song begins, or tap Listen so the phone hears it. Inside Claude with Spotify connected, the class follows what Spotify is playing, so songs and prompts stay in step even if a song is longer or shorter than listed.</li><li>Tap Mark change during a song each time the chorus, bridge or move change really hits. Those times replace the estimates for that song from then on, and you can adjust them in Edit class.</li><li>Three quick rising notes mean change your arm, band or ab move. Voice says the new move and it shows on screen. The app places verse, chorus and bridge at the usual points in a song, so set exact times with Timed changes in Edit class if a song is laid out differently.</li><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice reads each song\'s cue when it starts and warns you 10 seconds before the next one. Tap Voice to mute it.</li><li>The screen stays on while the timer runs, where the browser allows it. Tap Dim to black out the screen but keep the clock, beeps and voice going. Tap anywhere to brighten it.</li><li>Lock-screen beeps play every gear beep as an audio track, so you still hear them with the phone locked, and the current song and cue show on the lock screen. Phones let only one app play audio at a time, so this pauses music on the same phone. Use it when your music plays from another device. Voice prompts can\'t play while the phone is locked.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
   '<div class="card"><h2>Before you ride</h2><p>Song lengths marked ≈ are estimates, so check them in Spotify. Many tracks are explicit. Use clean versions if your class needs them. Spotify only lets me put playlists together in its own order, so drag songs into the order shown for each class.</p></div>'+nav("tips");
   window.scrollTo(0,0);
 }
 
 function route(){
   var h=location.hash.slice(1),m;app.setAttribute("data-v",(h.split("-")[0])||"classes");
-  if(run&&!/^run-/.test(h)){stopTimer();sleep();hush();lockClear();run=null;}else stopTimer();
+  if(run&&!/^run-/.test(h)){commitMarks();spStop();stopMic();stopTimer();sleep();hush();lockClear();run=null;}else stopTimer();
   if(!/^edit-/.test(h))draft=null;
   if(pick&&h!=="class-"+pick.id)pick=null;
   if(m=/^class-([a-z0-9]+)$/.exec(h))return viewClass(m[1]);
