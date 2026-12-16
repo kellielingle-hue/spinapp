@@ -11,7 +11,7 @@
 <style>
 /* Layout idea: one narrow column, big type, bottom tab bar, dark for a dim studio. */
 :root{--bg:#0e1013;--panel:#171a1f;--line:#262a31;--ink:#f3f1ec;--mute:#9ca3ad;--accent:#ff5a36;
---warm:#6fd3c7;--ride:#8fb3ff;--climb:#ff8a3d;--sprint:#ff4d79;--arms:#f5c542;--abs:#c792ff;--jump:#7be0a0;
+--warm:#6fd3c7;--ride:#8fb3ff;--climb:#ff8a3d;--sprint:#ff4d79;--arms:#c9ad62;--abs:#c792ff;--jump:#7be0a0;
 --disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.4;-webkit-text-size-adjust:100%}
@@ -59,14 +59,14 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .fav[aria-pressed="true"]{color:var(--arms)}
 .hero.cw h1{padding-right:44px}
 .favs{margin-bottom:10px}
-.favs>h2{font-size:26px;padding:10px 2px;color:var(--arms)}
+.favs>h2{font-size:26px;padding:10px 2px;color:var(--ink)}
 .grp{margin-bottom:10px}
-.grp summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;padding:10px 2px;min-height:44px;list-style:none}
+.grp summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;cursor:pointer;padding:10px 2px;min-height:44px;list-style:none}
 .grp summary::-webkit-details-marker{display:none}
 .grp summary::before{content:"›";color:var(--mute);font-size:22px;display:inline-block;transition:transform .15s;width:12px}
 .grp[open] summary::before{transform:rotate(90deg)}
 .grp summary span{font-family:var(--disp);font-size:26px;text-transform:uppercase;letter-spacing:.03em}
-.grp summary small{color:var(--mute);font-size:14px}
+.grp summary small{color:var(--mute);font-size:14px;line-height:1.3}
 .cls .last{color:var(--accent)}
 .cls .mine{color:var(--arms)}
 .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:10px;background:var(--line)}
@@ -127,7 +127,7 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .gc.up{border-color:var(--climb);color:var(--climb)}
 .gc.dn{border-color:var(--warm);color:var(--warm)}
 .row .gp{margin-top:4px;font-size:14px;color:var(--climb)}
-.grab{background:var(--arms);color:#14100e;border-radius:10px;padding:10px 14px;font-weight:600;text-align:center}
+.grab{background:var(--panel);border:2px solid var(--arms);color:var(--arms);border-radius:10px;padding:10px 14px;font-weight:600;text-align:center}
 .nextup{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:10px}
 .nextup b{color:var(--ink);font-weight:600}
 .ctl{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;margin-top:auto}
@@ -168,6 +168,41 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .ed .top .sec{padding:8px 18px}
 </style>
 
+<style>
+/* Responsive layout: one column on phones; grids on tablets and desktops; class mode goes side by side in landscape. */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 12px}
+.cards .cls{margin-bottom:0;height:100%}
+.runL,.runR{display:flex;flex-direction:column;gap:14px}
+.runR{flex:1}
+.run{min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
+.clock{font-size:clamp(56px,min(26vw,16vh),168px)}
+.nav{overflow-y:auto}
+@media(max-width:380px){:root{--rail:72px}.nav button{font-size:15px;padding:12px 6px}#app{padding-left:12px;padding-right:12px}.top h1,.hero h1{font-size:32px}}
+@media(min-width:760px){
+  #app{max-width:1180px;padding:24px 28px 40px}
+  .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:28px}
+  .sgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 14px;align-items:start}
+  #app[data-v=tips],#app[data-v=gear],#app[data-v=music]{columns:2 340px;column-gap:16px}
+  #app[data-v=tips]>.top,#app[data-v=gear]>.top,#app[data-v=music]>.top,#app[data-v=gear]>.bk{column-span:all}
+  #app[data-v=tips] .card,#app[data-v=gear] .card,#app[data-v=music] .card{break-inside:avoid;display:inline-block;width:100%}
+  .ed>.card,.ed>.sum,.ed .add,.ed .save,.ed>.lib,.ed>.err,.ed>.sec{max-width:720px}
+  .hero,.go,.pair,.ghost,.bk,.pk{max-width:720px}
+  .cards .ghost{max-width:none}
+}
+@media(min-width:900px),(orientation:landscape) and (min-width:600px) and (max-height:600px){
+  .run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:12px 20px;max-width:1180px}
+  .run>.head,.run>.prog,.run>.tot{grid-column:1/-1}
+  .run>.hero,.run>.go{grid-column:1/-1}
+  .clock{font-size:clamp(56px,min(13vw,26vh),180px)}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .run{min-height:0;gap:8px 16px}
+  .now{padding:10px 12px}.now .song{font-size:22px;margin-top:4px}
+  .cuebig{font-size:18px}
+  .ctl button{padding:12px 8px;font-size:20px}
+  .top{margin:0 0 10px}.top h1{font-size:32px}
+}
+</style>
 <style>
 /* Accessibility (WCAG 2.2 AA): all text colors here reach at least 4.5:1 on --bg and --panel.
    Field and control edges use --field for 3:1 non-text contrast, links are underlined,
@@ -465,7 +500,7 @@ function viewMusic(){
   '<div class="card"><h2>Your music app</h2><p>Pick the app you stream from. Every song in every class gets a Play link that opens it there.</p><div class="svc">'+
   Object.keys(MUSIC).map(function(k){return '<button data-act="svc" data-id="'+k+'" aria-pressed="'+(k===cur)+'">'+MUSIC[k].l+'</button>';}).join("")+
   '<button data-act="svc" data-id="" aria-pressed="'+(!cur)+'">None</button></div></div>'+
-  '<div class="card"><h2>Spotify account</h2>'+(mcp?'<p>Spotify is available through your Claude connectors. Open any class and tap Build on Spotify to make its playlist in your account. Needs Spotify Premium.</p>':(mcpTried?'<p>Spotify isn\'t connected here. Connect it in your Claude connectors (claude.ai, Settings, Connectors) and reopen this page to build class playlists in your Spotify account.</p>':'<p>Checking for your Spotify connection…</p>'))+'</div>'+
+  '<div class="card"><h2>Spotify account</h2>'+(mcp?'<p>Spotify is available through your Claude connectors. Open any class and tap Build on Spotify to make its playlist in your account. Needs Spotify Premium.</p>':(!window.claude?'<p>Building playlists in your Spotify account works when this app is opened inside Claude. Play links work everywhere.</p>':mcpTried?'<p>Spotify isn\'t connected here. Connect it in your Claude connectors (claude.ai, Settings, Connectors) and reopen this page to build class playlists in your Spotify account.</p>':'<p>Checking for your Spotify connection…</p>'))+'</div>'+
   '<div class="card"><h2>Other apps</h2><p>Apple Music, Amazon Music, YouTube Music, Tidal, Deezer and Pandora don\'t let outside pages sign in to your account, so this app can\'t build playlists there. The Play links open each song in the app, and you can add it to a playlist from there.</p></div>'+nav("music");
   window.scrollTo(0,0);
 }
@@ -526,11 +561,11 @@ function card(c){
 function viewClasses(keep){
   var last=getLast(),all=allClasses(),y=window.scrollY,fl=favs(),fc=fl.map(function(id){for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i];return null;}).filter(Boolean);
   app.innerHTML='<div class="top"><h1>Spin class coach</h1></div>'+bikePick()+
-  '<section class="favs" aria-labelledby="favh"><h2 id="favh">Favorites</h2>'+(fc.length?fc.map(card).join(""):'<p class="lib">Tap ☆ on any class to keep it here.</p>')+'</section>'+
+  '<section class="favs" aria-labelledby="favh"><h2 id="favh">Favorites</h2>'+(fc.length?'<div class="cards">'+fc.map(card).join("")+'</div>':'<p class="lib">Tap ☆ on any class to keep it here.</p>')+'</section>'+
   [["w","Weights","Dumbbells, bars, wrist weights, gloves"],["band","Bands","Light + heavy bands"],["mix","Mixed","Ball or more than one kind"],["none","Ride only","No equipment"]].map(function(g){
     var list=all.filter(function(c){return EQUIP[c.eq].g===g[0];});if(!list.length)return"";
     return '<details class="grp" data-g="'+g[0]+'"'+(grpOpen(g[0])?' open':'')+'><summary><span>'+g[1]+'</span><small>'+list.length+' classes · '+g[2]+'</small></summary>'+
-    list.map(card).join("")+'</details>';
+    '<div class="cards">'+list.map(card).join("")+'</div></details>';
   }).join("")+'<button class="ghost" data-act="new">+ New class</button>'+nav("classes");
   window.scrollTo(0,keep?y:0);
 }
@@ -547,12 +582,12 @@ function viewClass(id,keep){
   '<div class="pair"><button class="sec" data-go="edit-'+e(c.id)+'">Edit class</button><button class="sec" data-act="copy" data-id="'+e(c.id)+'">Copy as new</button></div>'+
   (ai&&!pk?'<button class="ghost" data-act="pkon" data-id="'+e(c.id)+'">Change parts with Claude</button>':'')+
   (pk?pickPanel(c):'')+
-  c.songs.map(function(s,i){
+  '<div class="songs">'+c.songs.map(function(s,i){
     var t=TYPES[s.type];
     if(pk&&!pick.res)return '<label class="row pkr"><div class="i"><input type="checkbox" data-pk="'+i+'"'+(pick.sel[i]?' checked':'')+' aria-label="Select song '+(i+1)+', '+e(s.title)+'"></div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span><span class="seg">'+e(s.seg)+'</span></div><div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div></div></label>';
     return '<div class="row"><div class="i">'+(i+1)+'</div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span>'+(isKit(s.type)||s.type==="abs"?'<span class="seg">'+e(focusOf(s.seg))+'</span>':(s.seg.toLowerCase()===t.l.toLowerCase()?'':'<span class="seg">'+e(s.seg)+'</span>'))+'</div>'+
     '<div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div>'+(gearEvents(s).length?'<div class="gp">Gear prompts at '+gearEvents(s).map(function(x){return mmss(x.t);}).join(" · ")+'</div>':'')+songLink(s)+'</div></div>';
-  }).join("")+nav("classes");
+  }).join("")+'</div>'+nav("classes");
   window.scrollTo(0,keep?y:0);
 }
 
@@ -664,7 +699,7 @@ function drawEdit(){
   '<label for="lb">Spotify playlist name</label><input id="lb" data-k="lib" value="'+e(r.lib)+'" autocomplete="off"></div>'+
   '<div class="sum"><span>'+n+' songs</span><span>Music <b id="tt">'+mmss(draftTotal())+'</b></span></div>'+
   '<datalist id="segs">'+SEGS.map(function(s){return '<option value="'+e(s)+'">';}).join("")+'</datalist>'+
-  r.songs.map(function(s,i){return songCard(s,i,n);}).join("")+
+  '<div class="sgs">'+r.songs.map(function(s,i){return songCard(s,i,n);}).join("")+'</div>'+
   '<button type="button" class="ghost add" data-act="add">+ Add song</button>'+
   '<p class="lib">Segment names set the colour and cue type: start with Arms, Bands or Abs for those songs, or include warm, climb, sprint, jump, recovery or cool. Write resistance as Keiser gears (1–24), like Gear 14–17; other bikes convert automatically. Gear changes play a chime and a spoken prompt at the times you set: +1 to add a gear, -2 to drop two, or a few words like 2:10 stand up. Mark an estimated length with ≈, like ≈3:10. Classes you edit or make are saved in this browser only.</p>'+
   (draft.err?'<p class="err" role="alert">'+e(draft.err)+'</p>':'')+
@@ -800,13 +835,13 @@ function drawRun(){
   app.innerHTML='<div class="run"><div class="head"><span>Class '+c.num+' · '+e(c.name)+'</span>'+(canSpeak()?'<button data-act="voice" aria-pressed="'+v+'">Voice '+(v?'on':'off')+'</button>':'')+'<button data-act="end">End</button></div>'+
   '<div class="prog" aria-hidden="true"><i id="pg"></i></div>'+
   '<div class="tot"><span>Song '+(run.idx+1)+' of '+c.songs.length+'</span><span>Left in class <b id="rem">'+mmss(remaining())+'</b></span></div>'+
-  '<div class="now" style="border-left-color:'+t.c+'"><span class="chip" style="color:'+t.c+'">'+t.l+'</span> <span style="color:var(--mute);font-size:14px">'+e(isKit(s.type)||s.type==="abs"?focusOf(s.seg):s.seg)+'</span>'+
+  '<div class="runL"><div class="now" style="border-left-color:'+t.c+'"><span class="chip" style="color:'+t.c+'">'+t.l+'</span> <span style="color:var(--mute);font-size:14px">'+e(isKit(s.type)||s.type==="abs"?focusOf(s.seg):s.seg)+'</span>'+
   '<div class="song">'+e(s.title)+'</div><div class="by">'+e(s.artist)+'</div>'+songLink(s)+'</div>'+
   '<div class="clock" id="clk" aria-live="off">'+mmss(run.left)+'</div>'+
-  '<div class="gc" id="gc" role="status" hidden></div><div class="cuebig">'+e(conv(s.cue))+'</div><div id="grab"></div>'+
+  '<div class="gc" id="gc" role="status" hidden></div></div><div class="runR"><div class="cuebig">'+e(conv(s.cue))+'</div><div id="grab"></div>'+
   '<div class="nextup">'+(nx?'Up next: <b>'+e(nx.title)+'</b> · '+TYPES[nx.type].l:'Last song. Then stretch.')+'</div>'+
   '<div class="ctl"><button data-act="prev">Back</button><button class="main" data-act="toggle">'+(run.on?'Pause':(run.started?'Resume':'Start'))+'</button><button data-act="next">Skip</button></div>'+
-  '<p class="lib" id="lk" style="text-align:center">'+lockMsg()+'</p></div>';
+  '<p class="lib" id="lk" style="text-align:center">'+lockMsg()+'</p></div></div>';
   upd();
 }
 function upd(){
@@ -887,7 +922,7 @@ function viewTips(){
 }
 
 function route(){
-  var h=location.hash.slice(1),m;
+  var h=location.hash.slice(1),m;app.setAttribute("data-v",(h.split("-")[0])||"classes");
   if(run&&!/^run-/.test(h)){stopTimer();sleep();hush();run=null;}else stopTimer();
   if(!/^edit-/.test(h))draft=null;
   if(pick&&h!=="class-"+pick.id)pick=null;

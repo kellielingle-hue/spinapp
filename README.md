@@ -12,6 +12,7 @@ Spin class coach: a phone-sized web app for indoor cycling classes.
 - Change parts with Claude: tick songs, say what to change, review and apply
 - Music page: play links for Spotify, Apple Music, Amazon Music, YouTube Music, Tidal, Deezer and Pandora, plus Spotify playlist building through Claude's Spotify connector
 - Collapsible left side menu, gear chart and tips for arms, abs, bands and other gear
+- Fits any screen: one column on phones, grids on tablets and desktops, side-by-side class mode in landscape
 - Meets WCAG 2.2 AA for contrast, text size, targets and reflow
 
 Open `index.html` in a browser. It is a single self-contained file. The Claude, voice and Spotify features work when the page runs as a Claude artifact.
