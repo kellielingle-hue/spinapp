@@ -201,6 +201,8 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .dimv .dg{font-size:30px;text-transform:uppercase;letter-spacing:.04em;min-height:36px;text-align:center}
 .dimv .dh{font-family:var(--body,inherit);font-size:15px;background:#000;border-radius:8px;padding:4px 10px;position:relative}
 .dimv .dg{color:var(--ink)}
+.dimv .dt{font-family:var(--body,inherit);font-size:clamp(18px,5vw,24px);line-height:1.35;color:#d0d0d0;max-width:30em;text-align:center;background:#000;border-radius:10px;padding:6px 12px;position:relative}
+.dimv .dt:empty{display:none}
 .nowc{text-align:center;font-family:var(--disp);font-size:clamp(24px,7vw,40px);font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1.1;color:var(--ink);margin-top:-4px}
 .nowc small{display:block;font-family:var(--body,inherit);font-size:14px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--mute)}
 .flo{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -208,6 +210,8 @@ body:has(.nav.shut){padding-left:calc(52px + env(safe-area-inset-left))}
 .flo::before{content:"";position:absolute;inset:0;background:var(--fc,#f3f1ec);animation:lit 4.5s ease-in-out forwards}
 .flp{position:relative;background:#000;border:4px solid var(--fc,#f3f1ec);border-radius:20px;padding:14px 24px;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:92vw;font-family:var(--disp);text-align:center}
 .flp b{font-size:clamp(64px,22vw,180px);line-height:1;color:#f3f1ec;font-variant-numeric:tabular-nums}
+.flp i{font-style:normal;font-family:var(--body,inherit);font-size:clamp(16px,4.5vw,22px);line-height:1.35;color:#d0d0d0;max-width:28em}
+.flp i:empty{display:none}
 .flp span{font-size:clamp(30px,9vw,60px);font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1.05;color:var(--fc,#f3f1ec)}
 @media (max-width:380px){.run .head{flex-wrap:wrap;gap:6px}.run .head span{flex-basis:100%;font-size:14px}.run .head button{flex:1;padding:6px 8px}}
 @media (max-height:600px){.run{gap:8px}.clock{font-size:clamp(48px,17vw,72px)}.nowc{font-size:20px}.now .song{font-size:20px}.run .now{padding:10px 12px}.cuebig:empty{display:none}.cuebig{font-size:16px}}
@@ -263,53 +267,53 @@ var HALF=" Move on the half-time feel.";
 var CLASSES=[
 {n:1,name:"2000s pop party",eq:"db",lib:"Spin 1: 2000s Pop Party",songs:[
 ["Warm-up","Hey Ya!","OutKast","3:55","Gear 6–9, 85–90 RPM, RPE 3–4"],
-["Flat road build","Since U Been Gone","Kelly Clarkson","3:08","Add 1 gear each verse. Chorus: push the pace, RPE 5"],
+["Flat road build","Since U Been Gone","Kelly Clarkson","3:09","Add 1 gear each verse. Chorus: push the pace, RPE 5"],
 ["Seated climb","Mr. Brightside","The Killers","3:42","Gear 14–17, 70 RPM, add 1 gear every chorus. Grab weights in the last 20 s"],
 ["Arms 1: biceps","Hollaback Girl","Gwen Stefani","3:19","Gear 9–11. Verses: slow bicep curls (2 up, 2 down). Chorus: hammer curls, single count. Bridge: hold at 90° and pulse. Rack weights at the end"],
 ["Sprints","Toxic","Britney Spears","3:19","Gear 8–12. 4 × 30 s sprints on the chorus, 100+ RPM, RPE 8"],
 ["Standing climb","Crazy in Love","Beyoncé ft. Jay-Z","3:56","Gear 18–22, out of the saddle on the horn hits, 60–65 RPM"],
 ["Recovery","Umbrella","Rihanna ft. Jay-Z","4:35","Gear 6–8, easy spin, water. Grab weights in the last 20 s"],
-["Arms 2: shoulders","Hips Don't Lie","Shakira ft. Wyclef Jean","3:38","Gear 9–11. Verses: overhead press. Chorus: alternating lateral raises. Last 30 s: front raise hold. Rack weights at the end"],
+["Arms 2: shoulders","Hips Don't Lie","Shakira ft. Wyclef Jean","3:40","Gear 9–11. Verses: overhead press. Chorus: alternating lateral raises. Last 30 s: front raise hold. Rack weights at the end"],
 ["Jumps","Yeah!","Usher ft. Lil Jon & Ludacris","4:10","Gear 12–15, up 4 counts / down 4, then 2 / 2 on the chorus"],
 ["Abs","Just Dance","Lady Gaga ft. Colby O'Donis","4:01",AB],
 ["Hill climb","Lose Yourself","Eminem","5:26","Build from gear 14 to 20 over the song. Final chorus standing, RPE 9. Grab weights in the last 20 s"],
-["Arms 3: triceps + chest","SexyBack","Justin Timberlake","4:02","Gear 9–11. Verses: overhead tricep extension. Chorus: chest flys at shoulder height. Final minute: tricep kickbacks. Rack weights at the end"],
-["Cool-down","Viva La Vida","Coldplay","4:01","Gear 6, slow spin 2 min, then stretch off the bike"]]},
+["Arms 3: triceps + chest","SexyBack","Justin Timberlake","4:03","Gear 9–11. Verses: overhead tricep extension. Chorus: chest flys at shoulder height. Final minute: tricep kickbacks. Rack weights at the end"],
+["Cool-down","Viva La Vida","Coldplay","4:02","Gear 6, slow spin 2 min, then stretch off the bike"]]},
 
 {n:2,name:"Hip-hop and R&B",eq:"db",lib:"Spin 2: Hip-Hop and R&B",songs:[
-["Warm-up","Say So","Doja Cat","3:57","Gear 6–9, 85 RPM, RPE 3–4"],
+["Warm-up","Say So","Doja Cat","3:58","Gear 6–9, 85 RPM, RPE 3–4"],
 ["Flat road","Uptown Funk","Mark Ronson ft. Bruno Mars","4:30","Gear 10–12, ride the beat at 90–95 RPM"],
 ["Seated climb","HUMBLE.","Kendrick Lamar","2:57","Gear 14–17, slow and grinding, 65 RPM. Grab weights in the last 20 s"],
 ["Arms 1: biceps","Formation","Beyoncé","3:26","Gear 9–11. Verses: bicep curls 2/2. Chorus: alternating hammer curls. Last 30 s: 21s (7 low, 7 high, 7 full). Rack weights at the end"],
-["Sprints","Lose Control","Missy Elliott ft. Ciara & Fat Man Scoop","3:46","Gear 8–12. 20 s on / 20 s off, 100+ RPM on"],
+["Sprints","Lose Control","Missy Elliott ft. Ciara & Fat Man Scoop","3:47","Gear 8–12. 20 s on / 20 s off, 100+ RPM on"],
 ["Standing climb","Alright","Kendrick Lamar","3:39","Gear 18–22. Stand the verses, sit the chorus"],
 ["Recovery","Love On Top","Beyoncé","4:27","Gear 6–8, easy spin, water. Grab weights in the last 20 s"],
 ["Arms 2: shoulders + back","Get Ur Freak On","Missy Elliott","3:31","Gear 9–11. Verses: upright rows. Chorus: overhead press. Breakdown: bent-forward rear-delt flys. Rack weights at the end"],
-["Jumps","Turn Down for What","DJ Snake & Lil Jon","3:33","Gear 12–15. Seated on the build, jumps 2/2 when the drop hits"],
+["Jumps","Turn Down for What","DJ Snake & Lil Jon","3:34","Gear 12–15. Seated on the build, jumps 2/2 when the drop hits"],
 ["Abs","Low","Flo Rida ft. T-Pain","3:51",AB],
 ["Hill climb","Can't Hold Us","Macklemore & Ryan Lewis","4:18","Start at gear 14 and add 1 each verse. Stand for the final build. Grab weights in the last 20 s"],
-["Arms 3: triceps + chest","Bodak Yellow","Cardi B","3:43","Gear 9–11. Verses: overhead tricep extension. Chorus: alternating chest punches. Last 30 s: kickbacks. Rack weights at the end"],
+["Arms 3: triceps + chest","Bodak Yellow","Cardi B","3:44","Gear 9–11. Verses: overhead tricep extension. Chorus: alternating chest punches. Last 30 s: kickbacks. Rack weights at the end"],
 ["Cool-down","Redbone","Childish Gambino","5:26","Gear 6, slow spin 2 min, then stretch off the bike"]]},
 
 {n:3,name:"Hardcore and alt rock",eq:"db",lib:"Spin 3: Hardcore and Alt Rock (order may differ from this class)",songs:[
-["Warm-up","MYSTERY","Turnstile","≈2:48","Gear 6–9, 80–85 RPM. Add 1–2 gears when the drums kick in"],
+["Warm-up","MYSTERY","Turnstile","2:35","Gear 6–9, 80–85 RPM. Add 1–2 gears when the drums kick in"],
 ["Warm-up build","Do It Faster","Militarie Gun","≈2:22","Gear 8–11, build to 90 RPM"],
-["Flat road","BLACKOUT","Turnstile","≈2:28","Gear 10–12, 90–95 RPM, surge on each chorus. Grab weights in the last 20 s"],
+["Flat road","BLACKOUT","Turnstile","2:53","Gear 10–12, 90–95 RPM, surge on each chorus. Grab weights in the last 20 s"],
 ["Arms 1: biceps","Pleased to Meet You","Trapped Under Ice","2:33","Gear 9–11. Verses: bicep curls 2/2. Fast parts: hammer curls single count. Breakdown: hold at 90° and pulse. Rack weights at the end"],
 ["Seated climb","Reality Unfolds","Trapped Under Ice","4:02","Gear 14–17, 65 RPM. Add 2 gears at every breakdown"],
-["Sprints","HOLIDAY","Turnstile","≈2:20","Gear 8–12. Sprint every fast section at 100+ RPM, recover on the half-time parts. Grab weights in the last 20 s"],
-["Arms 2: shoulders","UNDERWATER BOI","Turnstile","≈2:56","Gear 9–11. Verses: overhead press. Chorus: lateral raises. Bridge: front raise hold. Rack weights at the end"],
-["Standing climb","Counting Worms","Knocked Loose","≈2:57","Gear 18–22. Stand on the breakdowns, slow and heavy"],
-["Recovery","ALIEN LOVE CALL","Turnstile","≈2:51","Gear 6–8, easy spin, water. Grab weights in the last 20 s"],
+["Sprints","HOLIDAY","Turnstile","2:52","Gear 8–12. Sprint every fast section at 100+ RPM, recover on the half-time parts. Grab weights in the last 20 s"],
+["Arms 2: shoulders","UNDERWATER BOI","Turnstile","3:05","Gear 9–11. Verses: overhead press. Chorus: lateral raises. Bridge: front raise hold. Rack weights at the end"],
+["Standing climb","Counting Worms","Knocked Loose","1:12","Gear 18–22. Stand on the breakdowns, slow and heavy"],
+["Recovery","ALIEN LOVE CALL","Turnstile","2:56","Gear 6–8, easy spin, water. Grab weights in the last 20 s"],
 ["Arms 3: triceps","True Love","Trapped Under Ice","2:20","Gear 9–11. Overhead tricep extension 2/2 on the groove. Breakdown: kickbacks. Rack weights at the end"],
-["Jumps","T.L.C. (TURNSTILE LOVE CONNECTION)","Turnstile","≈2:26","Gear 12–15, 2/2 jumps on the fast parts, seated on breakdowns"],
-["Abs","Opening Night","Scowl","≈2:43",AB+"."+HALF],
+["Jumps","T.L.C. (TURNSTILE LOVE CONNECTION)","Turnstile","1:43","Gear 12–15, 2/2 jumps on the fast parts, seated on breakdowns"],
+["Abs","Opening Night","Scowl","2:07",AB+"."+HALF],
 ["Hill climb","Born to Die","Trapped Under Ice","3:00","Pedal half-time to the beat (about 88 RPM). Start at gear 14, add 1 each verse, stand the final minute. Grab weights in the last 20 s"],
-["Arms 4: chest + back","DON'T PLAY","Turnstile","≈2:18","Gear 9–11. Verses: alternating chest punches. Chorus: bent-forward rows. Rack weights at the end"],
-["Final push","NEVER ENOUGH","Turnstile","≈3:20","Gear 12–15, build to 100 RPM. Last chorus all-out"],
+["Arms 4: chest + back","DON'T PLAY","Turnstile","2:13","Gear 9–11. Verses: alternating chest punches. Chorus: bent-forward rows. Rack weights at the end"],
+["Final push","NEVER ENOUGH","Turnstile","4:47","Gear 12–15, build to 100 RPM. Last chorus all-out"],
 ["Sprint","Do It","Trapped Under Ice","1:34","Gear 8–12, all-out the whole song, RPE 9"],
 ["Final sprint","Believe","Trapped Under Ice","2:09","Gear 8–12, all-out on the fast parts, RPE 9–10"],
-["Cool-down","Change (In the House of Flies)","Deftones","≈4:59","Gear 6, slow spin 2 min, then stretch off the bike"]]},
+["Cool-down","Change (In the House of Flies)","Deftones","5:00","Gear 6, slow spin 2 min, then stretch off the bike"]]},
 
 {n:4,name:"Run mix",eq:"db",lib:"Spin Class Run Mix",songs:[
 ["Warm-up","Going Away To College","blink-182","≈2:59","Gear 6–9, 85–90 RPM, RPE 3–4"],
@@ -317,26 +321,26 @@ var CLASSES=[
 ["Arms 1: biceps","Addicted","Simple Plan","3:52","Gear 9–11. Verses: bicep curls 2/2. Chorus: hammer curls single count. Bridge: hold at 90° and pulse. Rack weights at the end"],
 ["Seated climb","So Much (For) Stardust","Fall Out Boy","4:51","Gear 14–17, 65–75 RPM. Add 1 gear every chorus"],
 ["Sprints","L.G. FUAD","Motion City Soundtrack","3:07","Gear 8–12. 30 s sprints at 100–110 RPM on each chorus. Grab weights in the last 20 s"],
-["Arms 2: shoulders","crushcrushcrush","Paramore","≈3:09","Gear 9–11. Verses: overhead press. Chorus: lateral raises. Last 30 s: front raise hold. Rack weights at the end"],
-["Standing climb","Hold Me Like a Grudge","Fall Out Boy","≈3:18","Gear 18–22, 55–70 RPM. Stand the choruses"],
+["Arms 2: shoulders","crushcrushcrush","Paramore","3:09","Gear 9–11. Verses: overhead press. Chorus: lateral raises. Last 30 s: front raise hold. Rack weights at the end"],
+["Standing climb","Hold Me Like a Grudge","Fall Out Boy","3:36","Gear 18–22, 55–70 RPM. Stand the choruses"],
 ["Recovery","One and Only","Timbaland ft. Fall Out Boy","≈3:08","Gear 6–8, easy spin, water. Grab weights in the last 20 s"],
 ["Arms 3: triceps + chest","I Am My Own Muse","Fall Out Boy","3:46","Gear 9–11. Slow tempo, so go heavy and controlled: overhead tricep extension on verses, chest flys on the chorus. Rack weights at the end"],
-["Jumps","Hard Times","Paramore","≈3:02","Gear 12–15, 2/2 jumps on the chorus, seated on verses"],
+["Jumps","Hard Times","Paramore","3:03","Gear 12–15, 2/2 jumps on the chorus, seated on verses"],
 ["Abs","The Best Of Me","The Starting Line","≈3:16",AB+"."+HALF],
-["Hill climb","Heartbreak Feels So Good","Fall Out Boy","≈3:39","Build from gear 14 to 20. Stand the final chorus, RPE 9"],
-["Sprint finish","Lying Is the Most Fun a Girl Can Have Without Taking Her Clothes Off","Panic! At The Disco","≈3:19","Gear 8–12. Sprint every chorus at 100–110 RPM, last chorus all-out"],
+["Hill climb","Heartbreak Feels So Good","Fall Out Boy","3:38","Build from gear 14 to 20. Stand the final chorus, RPE 9"],
+["Sprint finish","Lying Is the Most Fun a Girl Can Have Without Taking Her Clothes Off","Panic! At The Disco","3:20","Gear 8–12. Sprint every chorus at 100–110 RPM, last chorus all-out"],
 ["Cool-down","When I'm Alone","Lissie","3:41","Gear 6, slow spin 2 min, then stretch off the bike"]]},
 
 {n:5,name:"Dance and today's pop",eq:"db",lib:"Spin 5: Dance and Today's Pop",songs:[
-["Warm-up","Levitating","Dua Lipa","3:23","Gear 6–9, 85–90 RPM, RPE 3"],
+["Warm-up","Levitating","Dua Lipa","3:24","Gear 6–9, 85–90 RPM, RPE 3"],
 ["Flat road","Blinding Lights","The Weeknd","3:20","Gear 10–12, 95–100 RPM on the synth line"],
 ["Seated climb","Titanium","David Guetta ft. Sia","4:05","Gear 14–17, building into each drop, 65–70 RPM. Grab weights in the last 20 s"],
 ["Arms 1: biceps","Padam Padam","Kylie Minogue","2:46","Gear 9–11. Curl on every padam beat 2/2. Chorus: hammer curls single count. Rack weights at the end"],
 ["Sprints","Espresso","Sabrina Carpenter","2:55","Gear 8–12. 20 s sprints on each chorus"],
 ["Standing climb","Don't Start Now","Dua Lipa","3:03","Gear 18–22, standing on the chorus"],
-["Recovery","Flowers","Miley Cyrus","3:20","Gear 6–8, easy spin, water. Grab weights in the last 20 s"],
+["Recovery","Flowers","Miley Cyrus","3:21","Gear 6–8, easy spin, water. Grab weights in the last 20 s"],
 ["Arms 2: shoulders","Cruel Summer","Taylor Swift","2:58","Gear 9–11. Verses: overhead press. Chorus: lateral raises. Bridge: front raise pulses. Rack weights at the end"],
-["Jumps","Don't You Worry Child","Swedish House Mafia ft. John Martin","3:32","Gear 12–15. Seated on builds, 2/2 jumps on the drops"],
+["Jumps","Don't You Worry Child","Swedish House Mafia ft. John Martin","3:33","Gear 12–15. Seated on builds, 2/2 jumps on the drops"],
 ["Abs","Rush","Troye Sivan","2:59",AB],
 ["Hill climb","Wake Me Up","Avicii","4:07","Build from gear 14 to 20. Standing on the final chorus. Grab weights in the last 20 s"],
 ["Arms 3: triceps + chest","Pump It","The Black Eyed Peas","3:33","Gear 9–11. Verses: overhead tricep extension. Chorus: alternating chest punches. Last 30 s: kickbacks. Rack weights at the end"],
@@ -344,17 +348,17 @@ var CLASSES=[
 ["Cool-down","Good Days","SZA","4:39","Gear 6, slow spin 2 min, then stretch off the bike"]]},
 
 {n:6,name:"Resistance bands mix",eq:"band",lib:"Spin 6 Resistance Bands Mix",songs:[
-["Warm-up","Pool","Paramore","≈3:52","Gear 6–9, 85–90 RPM, RPE 3–4"],
+["Warm-up","Pool","Paramore","3:53","Gear 6–9, 85–90 RPM, RPE 3–4"],
 ["Flat road","Blinding Lights","The Weeknd","3:20","Gear 10–12, about 85–90 RPM. Add 1 gear each chorus. Pull the light band off the bars in the last 20 s"],
-["Bands 1: shoulders + upper back (light)","Lord Pretty Flacko Jodye 2 (LPFJ2)","A$AP Rocky","≈3:00","Gear 9–11. Verses: band pull-aparts at chest height, 2 counts out, 2 back. Hook: overhead pull-aparts, arms straight. Last 30 s: hold open and pulse. Drape the band back over the bars"],
+["Bands 1: shoulders + upper back (light)","Lord Pretty Flacko Jodye 2 (LPFJ2)","A$AP Rocky","2:07","Gear 9–11. Verses: band pull-aparts at chest height, 2 counts out, 2 back. Hook: overhead pull-aparts, arms straight. Last 30 s: hold open and pulse. Drape the band back over the bars"],
 ["Climb into speed","m.A.A.d city","Kendrick Lamar ft. MC Eiht","≈5:50","First half: seated climb, gear 14–17, 65–75 RPM. When the beat switches: drop to gear 10–12 and pick up to 95–100 RPM"],
-["Sprints","New Rules","Turnstile","≈2:00","Gear 8–12, all-out on the fast parts, recover on any half-time sections"],
+["Sprints","New Rules","Turnstile","2:36","Gear 8–12, all-out on the fast parts, recover on any half-time sections"],
 ["Standing climb","Bonfire","Childish Gambino","≈3:12","Gear 18–22, 55–70 RPM. Stand on every hook. Pull the heavy band off the bars in the last 20 s"],
-["Bands 2: chest (heavy)","Savage Remix","Megan Thee Stallion ft. Beyoncé","≈4:02","Gear 9–11. Band across the upper back. Verses: chest press 2/2. Hook: alternating single-arm punches. Last 30 s: hold arms extended. Drape the band back"],
+["Bands 2: chest (heavy)","Savage Remix","Megan Thee Stallion ft. Beyoncé","4:02","Gear 9–11. Band across the upper back. Verses: chest press 2/2. Hook: alternating single-arm punches. Last 30 s: hold arms extended. Drape the band back"],
 ["Recovery","Bitch, Don't Kill My Vibe (Remix)","Kendrick Lamar ft. JAY-Z","≈5:00","Gear 6–8, easy spin, water. Fade early if you're running long. Pull the heavy band off the bars in the last 20 s"],
-["Bands 3: back + lats (heavy)","Shabba","A$AP Ferg ft. A$AP Rocky","≈4:00","Gear 9–11. Verses: lat pulldown, pulling the band apart and down to the chest. Hook: single-arm row with the other hand pinning the band to the opposite knee. Drape the band back"],
+["Bands 3: back + lats (heavy)","Shabba","A$AP Ferg ft. A$AP Rocky","4:36","Gear 9–11. Verses: lat pulldown, pulling the band apart and down to the chest. Hook: single-arm row with the other hand pinning the band to the opposite knee. Drape the band back"],
 ["Abs","Can't Feel My Face","The Weeknd","3:35",AB+". Pull the light band off the bars at the end"],
-["Bands 4: biceps + triceps (light)","Work REMIX","A$AP Ferg ft. A$AP Rocky, French Montana, Trinidad James & ScHoolboy Q","≈5:30","Gear 9–11. New move with every new rapper's verse: bicep curls (band pinned under the hand on the thigh), switch arms, overhead tricep extension (other hand anchoring at the low back), switch arms, then alternate"],
+["Bands 4: biceps + triceps (light)","Work REMIX","A$AP Ferg ft. A$AP Rocky, French Montana, Trinidad James & ScHoolboy Q","4:44","Gear 9–11. New move with every new rapper's verse: bicep curls (band pinned under the hand on the thigh), switch arms, overhead tricep extension (other hand anchoring at the low back), switch arms, then alternate"],
 ["Cool-down","The Recipe","Kendrick Lamar ft. Dr. Dre","≈5:50","Gear 6, slow spin 2 min, then band-assisted stretches off the bike (chest opener and overhead lat stretch)"]]},
 
 {n:7,name:"Hip-hop and pop bands",eq:"band",lib:"Spin 7: High-Energy Hip-Hop",songs:[
@@ -366,69 +370,69 @@ var CLASSES=[
 ["Standing climb","Napoleon","$uicideboy$","2:36","Gear 18–22, 55–65 RPM. Stand the whole song, slow and heavy. Pull the heavy band off the bars in the last 20 s"],
 ["Bands 2: chest (heavy)","Die Hard","Kendrick Lamar, Blxst & Amanda Reifer","≈3:59","Gear 9–11. Band across the upper back. Verses: chest press 2/2. Hook: alternating single-arm punches. Last 30 s: hold arms extended. Drape the band back"],
 ["Jumps","What A Feeling","Migos","≈3:15","Gear 12–15, 2/2 jumps on the hook, seated on verses"],
-["Abs","Running Up That Hill","Meg Myers","≈3:15",AB+"."+HALF+" Pull the heavy band off the bars at the end"],
+["Abs","Running Up That Hill","Meg Myers","4:24",AB+"."+HALF+" Pull the heavy band off the bars at the end"],
 ["Bands 3: back + lats (heavy)","Little Foot Big Foot","Childish Gambino & Young Nudy","3:47","Gear 9–11. Verses: lat pulldown, pulling the band apart and down to the chest. Hook: single-arm row with the other hand pinning the band to the opposite knee. Drape the band back"],
-["Final push","The Taste of Ink","The Used","≈2:20","Gear 10–13, build to 100 RPM. Last chorus all-out. Pull the light band off the bars at the end"],
+["Final push","The Taste of Ink","The Used","3:29","Gear 10–13, build to 100 RPM. Last chorus all-out. Pull the light band off the bars at the end"],
 ["Bands 4: biceps + triceps (light)","This Kiss","Faith Hill","3:14","Gear 9–11. Verses: bicep curls, band pinned under the hand on the thigh, switching arms each verse. Hook: overhead tricep extension, other hand anchoring the band at the low back. Drape the band back"],
 ["Cool-down","Forget Me","Lewis Capaldi","≈3:30","Gear 6, slow spin 2 min, then band-assisted stretches off the bike (chest opener and overhead lat stretch)"]]},
 
 {n:8,name:"Pop-punk and emo bands",eq:"band",lib:"Pop Punk Emo Alt Rock Mix",songs:[
-["Warm-up","I Used To Go To This Bar","Joyce Manor","≈2:00","Gear 6–9, 85–90 RPM, RPE 3–4"],
-["Flat road","Bedroom Posters","Yellowcard ft. Good Charlotte","≈3:00","Gear 10–12, 90–95 RPM. Add 1 gear each chorus. Pull the light band off the bars in the last 20 s"],
-["Bands 1: shoulders + upper back (light)","Lavender Bones","Stand Atlantic","≈3:15","Gear 9–11. Half-time reps. Verses: band pull-aparts at chest height. Chorus: overhead pull-aparts. Last 30 s: hold open and pulse. Drape the band back"],
+["Warm-up","I Used To Go To This Bar","Joyce Manor","2:13","Gear 6–9, 85–90 RPM, RPE 3–4"],
+["Flat road","Bedroom Posters","Yellowcard ft. Good Charlotte","3:39","Gear 10–12, 90–95 RPM. Add 1 gear each chorus. Pull the light band off the bars in the last 20 s"],
+["Bands 1: shoulders + upper back (light)","Lavender Bones","Stand Atlantic","3:24","Gear 9–11. Half-time reps. Verses: band pull-aparts at chest height. Chorus: overhead pull-aparts. Last 30 s: hold open and pulse. Drape the band back"],
 ["Seated climb","Permanent Rebellion","L.S. Dunes","≈3:00","Gear 14–17, 65–75 RPM. Add 1 gear each chorus"],
 ["Sprints","the few that remain","Set Your Goals","3:21","Gear 8–12. 30 s sprints at 100–110 RPM on each chorus"],
-["Standing climb","Citizens Of Earth","Neck Deep","≈3:15","Gear 18–22, 55–70 RPM. Stand the choruses. Pull the heavy band off the bars in the last 20 s"],
+["Standing climb","Citizens Of Earth","Neck Deep","2:40","Gear 18–22, 55–70 RPM. Stand the choruses. Pull the heavy band off the bars in the last 20 s"],
 ["Bands 2: chest (heavy)","Sink Into Me","Taking Back Sunday","≈3:40","Gear 9–11. Band across the upper back. Verses: chest press 2/2. Chorus: alternating single-arm punches. Last 30 s: hold arms extended. Drape the band back"],
-["Recovery","Closer","The Linda Lindas ft. Hayley Williams","≈2:30","Gear 6–8, easy spin, water. Pull the heavy band off the bars in the last 20 s"],
+["Recovery","Closer","The Linda Lindas ft. Hayley Williams","3:10","Gear 6–8, easy spin, water. Pull the heavy band off the bars in the last 20 s"],
 ["Bands 3: back + lats (heavy)","Paradise Lost, a poem by John Milton","The Used","≈3:45","Gear 9–11. Verses: lat pulldown, pulling the band apart and down to the chest. Chorus: single-arm row with the other hand pinning the band to the opposite knee. Drape the band back"],
 ["Jumps","Elevated","State Champs","3:29","Gear 12–15, 2/2 jumps on the chorus, seated on verses"],
-["Abs","Particle Physics","Motion City Soundtrack ft. Patrick Stump","≈3:30",AB+"."+HALF],
-["Hill climb","The Phrase That Pays","The Academy Is...","≈3:20","Build from gear 14 to 20 over the song. Stand the final chorus, RPE 9. Pull the light band off the bars in the last 20 s"],
-["Bands 4: biceps + triceps (light)","*Equip Sunglasses*","Hot Mulligan","≈3:00","Gear 9–11. Half-time reps. Verses: bicep curls, band pinned under the hand on the thigh, switching arms. Chorus: overhead tricep extension with the other hand anchoring at the low back. Drape the band back"],
+["Abs","Particle Physics","Motion City Soundtrack ft. Patrick Stump","3:26",AB+"."+HALF],
+["Hill climb","The Phrase That Pays","The Academy Is...","3:17","Build from gear 14 to 20 over the song. Stand the final chorus, RPE 9. Pull the light band off the bars in the last 20 s"],
+["Bands 4: biceps + triceps (light)","*Equip Sunglasses*","Hot Mulligan","2:46","Gear 9–11. Half-time reps. Verses: bicep curls, band pinned under the hand on the thigh, switching arms. Chorus: overhead tricep extension with the other hand anchoring at the low back. Drape the band back"],
 ["Sprint intervals","daddy of mine","Four Year Strong","2:23","Gear 8–12. Sprint every chorus at 100–110 RPM, recover on the verses"],
 ["Final push","I'M IN THE MARKET TO PLEASE NO ONE","Winona Fighter","2:42","Gear 10–13, 95–105 RPM. All-out in the last chorus"],
 ["Final sprint","Say It (To My Face)","Meet Me @ The Altar","2:39","Gear 8–12, all-out sprints on each chorus, RPE 9–10"],
 ["Cool-down","A Praise Chorus","Jimmy Eat World ft. Davey Vonbohlen","≈4:00","Gear 6, slow spin 2 min, then band-assisted stretches off the bike (chest opener and overhead lat stretch)"]]},
 
 {n:9,name:"Pop-punk and pop bands",eq:"band",lib:"Upbeat Pop Dance R&B Mix",songs:[
-["Warm-up","Homesick at Space Camp","Fall Out Boy","≈3:00","Gear 6–9, 85–90 RPM, RPE 3–4"],
-["Flat road","Rose-Colored Boy","Paramore","≈3:30","Gear 10–12, 90–95 RPM. Add 1 gear each chorus. Pull the light band off the bars in the last 20 s"],
+["Warm-up","Homesick at Space Camp","Fall Out Boy","3:09","Gear 6–9, 85–90 RPM, RPE 3–4"],
+["Flat road","Rose-Colored Boy","Paramore","3:33","Gear 10–12, 90–95 RPM. Add 1 gear each chorus. Pull the light band off the bars in the last 20 s"],
 ["Bands 1: shoulders + upper back (light)","Ride Or Die","Megan Thee Stallion & VickeeLo","≈3:00","Gear 9–11. Verses: band pull-aparts at chest height, 2 counts out, 2 back. Hook: overhead pull-aparts. Last 30 s: hold open and pulse. Drape the band back"],
-["Seated climb","Idle Worship","Paramore","≈3:50","Gear 14–17, 65–75 RPM. Add 1 gear each chorus"],
+["Seated climb","Idle Worship","Paramore","3:18","Gear 14–17, 65–75 RPM. Add 1 gear each chorus"],
 ["Sprints","Dead on Arrival","Fall Out Boy","3:14","Gear 8–12. 30 s sprints at 100–110 RPM on each chorus"],
 ["Standing climb","Hungry Ham","A$AP Ferg ft. Skrillex & Crystal Caines","3:36","Gear 18–22, 55–70 RPM. Stand on the drops. Pull the heavy band off the bars in the last 20 s"],
-["Bands 2: chest (heavy)","Plain Jane","A$AP Ferg","≈2:50","Gear 9–11. Band across the upper back. Verses: chest press 2/2. Hook: alternating single-arm punches. Last 30 s: hold arms extended. Drape the band back"],
+["Bands 2: chest (heavy)","Plain Jane","A$AP Ferg","2:54","Gear 9–11. Band across the upper back. Verses: chest press 2/2. Hook: alternating single-arm punches. Last 30 s: hold arms extended. Drape the band back"],
 ["Recovery","Chicago Is So Two Years Ago","Fall Out Boy","3:20","Gear 6–8, easy spin, water. Pull the heavy band off the bars in the last 20 s"],
-["Bands 3: back + lats (heavy)","Grudges","Paramore","≈3:30","Gear 9–11. Verses: lat pulldown, pulling the band apart and down to the chest. Chorus: single-arm row with the other hand pinning the band to the opposite knee. Drape the band back"],
+["Bands 3: back + lats (heavy)","Grudges","Paramore","3:07","Gear 9–11. Verses: lat pulldown, pulling the band apart and down to the chest. Chorus: single-arm row with the other hand pinning the band to the opposite knee. Drape the band back"],
 ["Jumps","Grenade Jumper","Fall Out Boy","2:59","Gear 12–15, 2/2 jumps on the chorus, seated on verses"],
 ["Abs","Tell That Mick He Just Made My List of Things to Do Today","Fall Out Boy","3:30",AB+"."+HALF+" Pull the light band off the bars at the end"],
 ["Hill climb","The Patron Saint of Liars and Fakes","Fall Out Boy","3:20","Build from gear 14 to 20. Stand the final chorus, RPE 9"],
-["Bands 4: biceps + triceps (light)","Grand Theft Autumn / Where Is Your Boy","Fall Out Boy","≈3:00","Gear 9–11. Half-time reps. Verses: bicep curls, band pinned under the hand on the thigh, switching arms. Chorus: overhead tricep extension with the other hand anchoring at the low back. Drape the band back"],
+["Bands 4: biceps + triceps (light)","Grand Theft Autumn / Where Is Your Boy","Fall Out Boy","3:11","Gear 9–11. Half-time reps. Verses: bicep curls, band pinned under the hand on the thigh, switching arms. Chorus: overhead tricep extension with the other hand anchoring at the low back. Drape the band back"],
 ["Final sprint","Saturday","Fall Out Boy","3:37","Gear 8–12. 30 s sprints on each chorus, last one all-out"],
 ["Cool-down","Reinventing the Wheel to Run Myself Over","Fall Out Boy","2:21","Gear 6, slow spin 2 min, then band-assisted stretches off the bike (chest opener and overhead lat stretch)"]]},
 
 {n:10,name:"Old school hardcore bands",eq:"band",lib:"Old School Hardcore",songs:[
-["Warm-up","Sailin' On","Bad Brains","≈2:30","Gear 6–9, 85–90 RPM, RPE 3–4"],
+["Warm-up","Sailin' On","Bad Brains","1:55","Gear 6–9, 85–90 RPM, RPE 3–4"],
 ["Flat road","New York City","Madball","2:02","Gear 10–12, 90–95 RPM, surge on each chorus. Pull the light band off the bars in the last 20 s"],
 ["Bands 1: shoulders + upper back (light)","Outcast","Trapped Under Ice","2:42","Gear 9–11. Half-time reps. Band pull-aparts at chest height on the verses, overhead pull-aparts on the breakdown. Hold open and pulse at the end. Drape the band back"],
 ["Seated climb","We Gotta Know","Cro-Mags","3:24","Gear 14–17, 65 RPM. Add 2 gears at every breakdown"],
 ["Sprints","No Friend Of Mine","Slapshot","2:08","Gear 8–12. Sprint every fast section at 100+ RPM, recover on the half-time parts"],
-["Standing climb","The Tombs","Agnostic Front","≈3:00","Gear 18–22. Stand on the breakdowns, slow and heavy. Pull the heavy band off the bars in the last 20 s"],
-["Recovery","Mystery","Turnstile & BADBADNOTGOOD","≈2:40","Gear 6–8, easy spin, water. Keep the heavy band in hand for the next song"],
-["Bands 2: chest (heavy)","Sanctuary","Sick Of It All","≈3:00","Gear 9–11. Band across the upper back. Chest press 2/2 on the verses, alternating single-arm punches on the chorus. Hold arms extended at the end. Drape the band back"],
+["Standing climb","The Tombs","Agnostic Front","3:23","Gear 18–22. Stand on the breakdowns, slow and heavy. Pull the heavy band off the bars in the last 20 s"],
+["Recovery","Mystery","Turnstile & BADBADNOTGOOD","2:22","Gear 6–8, easy spin, water. Keep the heavy band in hand for the next song"],
+["Bands 2: chest (heavy)","Sanctuary","Sick Of It All","1:55","Gear 9–11. Band across the upper back. Chest press 2/2 on the verses, alternating single-arm punches on the chorus. Hold arms extended at the end. Drape the band back"],
 ["Jumps","HOLIDAY","Turnstile","2:52","Gear 12–15, 2/2 jumps on the fast parts, seated on half-time sections"],
-["Bands 3: back + lats (heavy)","The Vortex","Trapped Under Ice","≈3:00","Gear 9–11. Lat pulldowns on the verses, single-arm rows on the breakdown. Drape the band back"],
+["Bands 3: back + lats (heavy)","The Vortex","Trapped Under Ice","0:51","Gear 9–11. Lat pulldowns on the verses, single-arm rows on the breakdown. Drape the band back"],
 ["Abs","Step Down","Sick Of It All","3:09",AB+"."+HALF],
-["Hill climb","World Peace","Cro-Mags","≈2:50","Build from gear 14 to 20 over the song. Stand the final minute, RPE 9. Pull the light band off the bars in the last 20 s"],
+["Hill climb","World Peace","Cro-Mags","2:13","Build from gear 14 to 20 over the song. Stand the final minute, RPE 9. Pull the light band off the bars in the last 20 s"],
 ["Sprints","For My Family","Agnostic Front","2:23","Gear 8–12, all-out on the fast parts"],
 ["Bands 4: biceps + triceps (light)","The Beast","Madball","≈2:20","Gear 9–11. Half-time reps: bicep curls with the band pinned under the hand on the thigh, switching arms every 8 reps, then overhead tricep extension. Drape the band back"],
 ["Final push","Don't Forget the Struggle Don't Forget the Streets","Warzone","2:35","Gear 10–13, build to 100 RPM. Last chorus all-out"],
 ["Sprint","Make America Hate Again","Slapshot","≈2:00","Gear 8–12, all-out, RPE 9"],
-["Tempo","The Fog","Madball ft. Tim Armstrong","≈2:30","Gear 10–13, steady 90–95 RPM, RPE 7"],
+["Tempo","The Fog","Madball ft. Tim Armstrong","3:11","Gear 10–13, steady 90–95 RPM, RPE 7"],
 ["Sprint","Throw Me A Line","Warzone","≈2:00","Gear 8–12, all-out on the fast parts"],
-["Final sprint","Banned in D.C.","Bad Brains","≈2:00","Gear 8–12, all-out, RPE 9–10"],
-["Final push","Scratch the Surface","Sick Of It All","≈2:45","Gear 10–13, last chorus all-out"],
+["Final sprint","Banned in D.C.","Bad Brains","2:13","Gear 8–12, all-out, RPE 9–10"],
+["Final push","Scratch the Surface","Sick Of It All","2:47","Gear 10–13, last chorus all-out"],
 ["Cool-down","SEEIN' STARS: ELTON JOHN VERSION","Turnstile & Elton John","≈3:00","Gear 6, slow spin 2 min, then band-assisted stretches off the bike (chest opener and overhead lat stretch)"]]}
 ];
 
@@ -565,6 +569,9 @@ function prep(raw,extra){
   for(var k in extra)c[k]=extra[k];
   c.total=songs.reduce(function(t,s){return t+s.sec;},0);return c;
 }
+/* Song lengths now come from Spotify. Saved edits of built-in classes that still hold the old estimates get the real lengths once. */
+var LENFIX={"since u been gone":["3:08","3:09"],"hips don't lie":["3:38","3:40"],"sexyback":["4:02","4:03"],"viva la vida":["4:01","4:02"],"say so":["3:57","3:58"],"lose control":["3:46","3:47"],"turn down for what":["3:33","3:34"],"bodak yellow":["3:43","3:44"],"mystery":["≈2:40","2:22"],"blackout":["≈2:28","2:53"],"holiday":["≈2:20","2:52"],"underwater boi":["≈2:56","3:05"],"counting worms":["≈2:57","1:12"],"alien love call":["≈2:51","2:56"],"t.l.c. (turnstile love connection)":["≈2:26","1:43"],"opening night":["≈2:43","2:07"],"don't play":["≈2:18","2:13"],"never enough":["≈3:20","4:47"],"change (in the house of flies)":["≈4:59","5:00"],"crushcrushcrush":["≈3:09","3:09"],"hold me like a grudge":["≈3:18","3:36"],"hard times":["≈3:02","3:03"],"heartbreak feels so good":["≈3:39","3:38"],"lying is the most fun a girl can have without taking her clothes off":["≈3:19","3:20"],"levitating":["3:23","3:24"],"flowers":["3:20","3:21"],"don't you worry child":["3:32","3:33"],"pool":["≈3:52","3:53"],"lord pretty flacko jodye 2 (lpfj2)":["≈3:00","2:07"],"new rules":["≈2:00","2:36"],"savage remix":["≈4:02","4:02"],"shabba":["≈4:00","4:36"],"work remix":["≈5:30","4:44"],"running up that hill":["≈3:15","4:24"],"the taste of ink":["≈2:20","3:29"],"i used to go to this bar":["≈2:00","2:13"],"bedroom posters":["≈3:00","3:39"],"lavender bones":["≈3:15","3:24"],"citizens of earth":["≈3:15","2:40"],"closer":["≈2:30","3:10"],"particle physics":["≈3:30","3:26"],"the phrase that pays":["≈3:20","3:17"],"*equip sunglasses*":["≈3:00","2:46"],"homesick at space camp":["≈3:00","3:09"],"rose-colored boy":["≈3:30","3:33"],"idle worship":["≈3:50","3:18"],"plain jane":["≈2:50","2:54"],"grudges":["≈3:30","3:07"],"grand theft autumn / where is your boy":["≈3:00","3:11"],"sailin' on":["≈2:30","1:55"],"the tombs":["≈3:00","3:23"],"sanctuary":["≈3:00","1:55"],"the vortex":["≈3:00","0:51"],"world peace":["≈2:50","2:13"],"the fog":["≈2:30","3:11"],"banned in d.c.":["≈2:00","2:13"],"scratch the surface":["≈2:45","2:47"]};
+(function(){try{if(localStorage.getItem("spin.lenfix")==="1")return;var d=store(),ch=false;Object.keys(d.edits).forEach(function(id){(d.edits[id].songs||[]).forEach(function(a){var f=LENFIX[String(a[1]||"").toLowerCase()];if(f&&a[3]===f[0]){a[3]=f[1];ch=true;}});});if(ch)saveStore(d);localStorage.setItem("spin.lenfix","1");}catch(x){}})();
 function allClasses(){
   var d=store(),out=[];
   BUILT.forEach(function(b){var ed=d.edits[b.id];out.push(prep(ed||b,{builtin:true,edited:!!ed}));});
@@ -636,7 +643,7 @@ function viewClass(id,keep){
     var t=TYPES[s.type];
     if(pk&&!pick.res)return '<label class="row pkr"><div class="i"><input type="checkbox" data-pk="'+i+'"'+(pick.sel[i]?' checked':'')+' aria-label="Select song '+(i+1)+', '+e(s.title)+'"></div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span><span class="seg">'+e(s.seg)+'</span></div><div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div></div></label>';
     return '<div class="row"><div class="i">'+(i+1)+'</div><div><div class="t"><span class="chip" style="color:'+t.c+'">'+t.l+'</span>'+(isKit(s.type)||s.type==="abs"?'<span class="seg">'+e(focusOf(s.seg))+'</span>':(s.seg.toLowerCase()===t.l.toLowerCase()?'':'<span class="seg">'+e(s.seg)+'</span>'))+'</div>'+
-    '<div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div>'+(gearEvents(s).length?'<div class="gp">'+(gearEvents(s)[0].d==="x"?'Move changes: '+gearEvents(s).map(function(x){return mmss(x.t)+' '+e(x.b);}).join(" · "):'Gear prompts at '+gearEvents(s).map(function(x){return mmss(x.t);}).join(" · "))+'</div>':'')+songLink(s)+'</div></div>';
+    '<div class="song">'+e(s.title)+'</div><div class="by"><span>'+e(s.artist)+'</span><span>'+e(s.len)+'</span></div><div class="cue">'+e(conv(s.cue))+'</div>'+(gearEvents(s).length?'<div class="gp">'+(gearEvents(s).some(function(x){return x.st;})?(gearEvents(s).some(function(x){return !x.st;})?'Stretches and gear: ':'Stretches: ')+gearEvents(s).map(function(x){return mmss(x.t)+' '+e(x.b);}).join(" · "):gearEvents(s)[0].d==="x"?'Move changes: '+gearEvents(s).map(function(x){return mmss(x.t)+' '+e(x.b);}).join(" · "):'Gear prompts at '+gearEvents(s).map(function(x){return mmss(x.t);}).join(" · "))+'</div>':'')+songLink(s)+'</div></div>';
   }).join("")+'</div>'+nav("classes");
   window.scrollTo(0,keep?y:0);
 }
@@ -1062,6 +1069,7 @@ function gearEvents(s){
     var n2=+m[1];for(var t2=50;t2<=sec-25;t2+=60)ev.push({t:t2,d:1,s:"Gear up. "+conv("Add "+plural(n2)),b:conv("Add "+plural(n2))});
   }
   else if(isKit(s.type)||s.type==="abs")ev=moveEvents(s);
+  if(!s.ch&&(s.type==="warm"||s.type==="cool")){var gt=ev.map(function(x){return x.t;});stretchEvents(s).forEach(function(x){if(!gt.some(function(t){return Math.abs(t-x.t)<10;}))ev.push(x);});}
   if(s.ch&&(isKit(s.type)||s.type==="abs"))ev.forEach(function(x){if(x.d===0)x.d="x";});
   ev.sort(function(x,y){return x.t-y.t;});s.ev=ev;return ev;
 }
@@ -1077,6 +1085,47 @@ function movesOf(cue){
     if(i>0&&!m.v&&!/^\s*(Gear|Rack|Drape|Pull|Band across|Half-time|Slow tempo|Move on)/i.test(p)&&/curl|press|row|raise|extension|fly|flys|punch|pull|twist|crunch|kickback|hold/i.test(p)){m.v={lab:"Verse",mv:p.replace(/\.$/,"")}; }
   });
   return m;
+}
+/* On-bike stretches for warm-up and cool-down songs: loosen up on the way in, stretch on the way out. */
+var STRETCH={
+warm:[["Shoulder rolls","Roll both shoulders back 5 times, then forward 5. Keep pedaling easy."],["Neck tilts","Ear toward one shoulder for 2 counts, then the other. Slow and gentle."],["Arm circles","One hand on the bars, circle the other arm 5 times each way, then switch."],["Side reach","Reach one arm overhead and lean away, then switch. Other hand stays on the bars."],["Torso twists","Hands on the bars, turn your chest left, then right. Hips stay still."],["Chest opener","Sit tall, clasp your hands behind your back and lift your chest for 3 breaths."]],
+cool:[["Neck stretch","Tip one ear to your shoulder for 3 breaths, then switch sides."],["Triceps stretch, right","Right hand down your back, left hand eases the elbow back. 3 breaths."],["Triceps stretch, left","Left hand down your back, right hand eases the elbow back. 3 breaths."],["Shoulder stretch, right","Pull your right arm across your chest with your left. 3 breaths."],["Shoulder stretch, left","Pull your left arm across your chest with your right. 3 breaths."],["Chest opener","Hands behind your back, open your chest and look up a little. 3 breaths."],["Forward fold","Hands on the bars, hinge forward with a flat back to ease your lower back."],["Calf stretch","Once the pedals stop, drop one heel at the bottom of the stroke. 3 breaths, then switch."]]};
+function stretchEvents(s){
+  var list=STRETCH[s.type],ev=[],t=s.type==="warm"?20:15,i=0;
+  while(i<list.length&&t<=s.sec-15){ev.push({t:t,d:"x",st:1,s:"Stretch. "+list[i][0]+". "+list[i][1],b:list[i][0],tip:list[i][1]});t+=30;i++;}
+  return ev;
+}
+/* Form tips shown on the dimmed screen for whatever you're doing now. */
+var FORM=[
+[/21s/i,"7 reps on the bottom half, 7 on the top half, 7 full. Slow is fine."],
+[/hammer/i,"Palms face each other, thumbs up. Elbows stay at your sides."],
+[/curl/i,"Elbows pinned to your sides. Lift for 2, lower for 2. No swinging."],
+[/upright row/i,"Pull up the front of your body to chest height, elbows leading."],
+[/rear-delt|rear delt/i,"Hinge forward, open your arms wide and squeeze between your shoulder blades."],
+[/overhead press|press overhead/i,"Press straight up from your shoulders. Ribs down, no arching."],
+[/lateral raise/i,"Lift out to the sides to shoulder height with a slight bend in the elbows."],
+[/front raise/i,"Lift straight in front to shoulder height. Shoulders stay down."],
+[/tricep extension|triceps extension/i,"Elbows point up and stay close to your head. Lower behind, press up."],
+[/kickback/i,"Lean forward a little, elbows by your ribs, straighten your arms back."],
+[/fly|flys/i,"Arms wide with a soft bend. Squeeze together in front of your chest."],
+[/chest press/i,"Push straight out from your chest. Shoulders down and back."],
+[/punch/i,"Punch from the chest and turn a little through your torso. Control the return."],
+[/lat pulldown/i,"Pull the band apart and down to your chest, elbows down and back."],
+[/row/i,"Pull your elbows back past your ribs and squeeze your shoulder blades."],
+[/pull-apart|pull apart/i,"Arms straight at chest height. Pull the band apart and squeeze your back."],
+[/hold|pulse/i,"Hold steady and keep breathing. Core tight."],
+[/oblique|twist/i,"Hands at your chest. Turn from your ribs and keep your hips still on the saddle."],
+[/side crunch|crunch/i,"Hands behind your head. Crunch your elbow toward the same hip."],
+[/hover/i,"Lift just off the saddle, hips back, core tight, light hands."]];
+var FORMSEG={warm:"Easy spin. Loosen up with light hands on the bars.",ride:"Sit tall with relaxed shoulders. Smooth circles at a steady cadence.",
+  climb:"Sit back and push through the whole pedal stroke. Slow and strong.",sprint:"Enough resistance to stay in control. Fast legs, quiet upper body.",
+  jump:"Smooth up and down, 2 counts each. Land lightly back on the saddle.",rec:"Easy spin. Breathe and drink some water.",cool:"Slow everything down and take long breaths.",
+  abs:"Core tight, steady cadence. Fingertips on the bars if you need them.",arms:"Steady cadence, core braced. Control every rep.",band:"Steady cadence, core braced. Control every rep."};
+function tipFor(txt,s){
+  if(!s)return"";var st=(STRETCH.warm.concat(STRETCH.cool)).filter(function(x){return x[0]===txt;})[0];if(st)return st[1];
+  for(var i=0;i<FORM.length;i++)if(FORM[i][0].test(txt))return FORM[i][1];
+  if(s.type==="climb"&&/stand/i.test(s.seg))return"Hips over the pedals, light hands. Don\'t lean on the bars.";
+  return FORMSEG[s.type]||"";
 }
 function moveEvents(s){
   var m=movesOf(s.cue),sec=s.sec,ev=[];if(!m.c&&!m.b&&!m.l30&&!m.l60)return ev;
@@ -1106,8 +1155,8 @@ function flashOn(){try{return localStorage.getItem("spin.flash")!=="off";}catch(
 function screenFlash(txt,kind){
   if(!run||!flashOn())return;
   var L=document.getElementById("flo");
-  if(!L){L=document.createElement("div");L.id="flo";L.className="flo";L.setAttribute("aria-hidden","true");L.innerHTML='<div class="flp"><b id="flc"></b><span id="flt"></span></div>';document.body.appendChild(L);}
-  L.style.setProperty("--fc",FLC[kind]||FLC.song);document.getElementById("flc").textContent=mmss(run.left);document.getElementById("flt").textContent=txt;
+  if(!L){L=document.createElement("div");L.id="flo";L.className="flo";L.setAttribute("aria-hidden","true");L.innerHTML='<div class="flp"><b id="flc"></b><span id="flt"></span><i id="fltip"></i></div>';document.body.appendChild(L);}
+  L.style.setProperty("--fc",FLC[kind]||FLC.song);document.getElementById("flc").textContent=mmss(run.left);document.getElementById("flt").textContent=txt;document.getElementById("fltip").textContent=tipFor(txt,run.c.songs[run.idx]);
   L.hidden=true;void L.offsetWidth;L.hidden=false;
   clearTimeout(flT);flT=setTimeout(flashOff,4600);
 }
@@ -1118,7 +1167,7 @@ function nowFor(s){
   if(isKit(s.type)||s.type==="abs"){var m=movesOf(s.cue);if(m.v&&m.v.mv!=="back to the first move")return shortMove(m.v.mv);return shortMove(focusOf?focusOf(s.seg):s.seg);}
   return conv(String(s.cue).split(/\.\s/)[0]);
 }
-function setNow(txt,sub){if(!run)return;run.now=txt;run.nowSub=sub||"";var n=document.getElementById("nowc");if(n)n.innerHTML=e(txt)+(sub?'<small>'+e(sub)+'</small>':'');var d=document.getElementById("dgc");if(d)d.textContent=txt;}
+function setNow(txt,sub){if(!run)return;run.now=txt;run.nowSub=sub||"";run.tip=tipFor(txt,run.c.songs[run.idx]);var dt=document.getElementById("dtip");if(dt)dt.textContent=run.tip;var n=document.getElementById("nowc");if(n)n.innerHTML=e(txt)+(sub?'<small>'+e(sub)+'</small>':'');var d=document.getElementById("dgc");if(d)d.textContent=txt;}
 function flash(txt,d,keep){screenFlash(txt,d==="x"?"x":(d>0?"up":(d<0?"dn":"song")));if(!keep&&run){var sg=run.c.songs[run.idx].seg;setNow(txt,(d==="x"?"":(d>0?"Gear up · ":(d<0?"Gear down · ":"")))+sg);}var g=document.getElementById("gc");if(!g)return;g.textContent=txt;g.className="gc "+(d>0?"up":(d<0?"dn":""));g.hidden=false;clearTimeout(gcT);gcT=setTimeout(function(){var h=document.getElementById("gc");if(h)h.hidden=true;},5000);}
 function songDir(i){var c=run.c,s=c.songs[i],p=c.songs[i-1];if(!p)return 0;var a=gearEnd(p.cue),b=gearNum(s.cue);if(a===null||b===null||Math.abs(b-a)<1)return 0;return b>a?1:-1;}
 function startSong(){
@@ -1169,7 +1218,7 @@ function drawRun(){
   '<p class="lib" id="lk" style="text-align:center">'+lockMsg()+'</p>'+
   '<div class="lkc"><button data-act="lockcue" aria-pressed="'+lockCueOn()+'" aria-describedby="lkh">Lock-screen beeps '+(lockCueOn()?'on':'off')+'</button></div>'+
   '<p class="lib" id="lkh">'+(lockCueOn()?'Beeps keep playing with the phone locked, and the class shows on your lock screen. On a phone that is also playing your music, this pauses the music, so use it when music plays from another phone or the studio speakers.':'Music on this phone? Keep the screen on. Flash lights it up at every change, and Dim blacks it out in between. Music on another device? Turn this on to hear gear beeps with the phone locked.')+'</p></div></div>'+
-  '<button class="dimv" id="dimv" data-act="undim"'+(run.dim?'':' hidden')+' aria-label="Screen dimmed. Tap to brighten."><span class="dc" id="dclk">'+mmss(run.left)+'</span><span class="dg" id="dgc">'+e(run.now||nowFor(s))+'</span><span class="dh">Song '+(run.idx+1)+' of '+c.songs.length+' · tap to brighten</span></button>';
+  '<button class="dimv" id="dimv" data-act="undim"'+(run.dim?'':' hidden')+' aria-label="Screen dimmed. Tap to brighten."><span class="dc" id="dclk">'+mmss(run.left)+'</span><span class="dg" id="dgc">'+e(run.now||nowFor(s))+'</span><span class="dt" id="dtip">'+e(run.now?(run.tip||""):tipFor(nowFor(s),s))+'</span><span class="dh">Song '+(run.idx+1)+' of '+c.songs.length+' · tap to brighten</span></button>';
   upd();
 }
 function upd(){
@@ -1256,7 +1305,7 @@ function viewTips(){
   '<div class="card"><h2>Dumbbells</h2><ul><li>Set 5 lb dumbbells on the floor beside the front of the bike before class. Keep one hand on the bars when picking them up.</li><li>Hold '+conv('gear 9–11')+' at 75–85 RPM so the flywheel cannot run away with your legs.</li><li>Move on the beat: 2 counts up, 2 down for strength, single count on the chorus for burn.</li><li>Core braced, shoulders down and back, slight bend in the elbows.</li><li>Rack the weights in the first 15 seconds of the next song and add resistance right away.</li></ul></div>'+
   '<div class="card"><h2>Resistance bands</h2><ul><li>Each rider needs a light band and a heavy band. Check for nicks or tears first.</li><li>Drape both over the handlebars between band songs. Keep loose ends away from the pedals and flywheel.</li><li>No foot anchors. Every move is held by the hands, the back or a thigh.</li><li>Wrap the band around your hands to make a move harder. Give it slack to make it easier.</li></ul></div>'+
   '<div class="card"><h2>Other gear</h2><ul><li>Weighted bar: rest it across the handlebars between arm songs and keep one hand on it as you sit up.</li><li>Wrist weights and weighted gloves stay on all class, so there is nothing to grab. Go straight into the moves.</li><li>Mini ball: squeeze it between your palms at chest height for presses and twists, and tuck it between the handlebars when you\'re done.</li><li>Mixed classes use dumbbells for Arms songs and bands for Bands songs. Set both up before you start.</li></ul></div>'+'<div class="card"><h2>Ab songs</h2><ul><li>'+conv('Gear 12–14')+' at 70–80 RPM so the bike is steady enough to ride hands-free. Beginners keep fingertips on the bars.</li><li>Verses: oblique twists, hands at chest, 2 counts each way.</li><li>Chorus: side crunches, hands behind the head, elbow toward the hip.</li><li>Last 30 seconds: hover just above the saddle, hips back, core tight.</li></ul></div>'+
-  '<div class="card"><h2>Class mode</h2><ul><li>After you press Start, the class waits for your music. Tap Music started as the first song begins, or tap Listen so the phone hears it. Inside Claude with Spotify connected, the class follows what Spotify is playing, so songs and prompts stay in step even if a song is longer or shorter than listed.</li><li>Tap Mark change during a song each time the chorus, bridge or move change really hits. Those times replace the estimates for that song from then on, and you can adjust them in Edit class.</li><li>Three quick rising notes mean change your arm, band or ab move. Voice says the new move and it shows on screen. The app places verse, chorus and bridge at the usual points in a song, so set exact times with Timed changes in Edit class if a song is laid out differently.</li><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice and Lock-screen beeps start off in every class. Tap Voice to hear each song\'s cue read aloud and a warning 10 seconds before the next one.</li><li>The screen stays on while the timer runs, where the browser allows it. Tap Dim to black out the screen but keep the clock, beeps and voice going. With Flash on (the default), the whole screen lights up at every change, dimmed or not, so you can see it without hearing it: orange for gear up, teal for gear down, gold for a new arm, band or ab move, blue for the 10-second warning and white for a new song. Tap anywhere to brighten it.</li><li>Lock-screen beeps play every gear beep as an audio track, so you still hear them with the phone locked, and the current song and cue show on the lock screen. Phones let only one app play audio at a time, so this pauses music on the same phone. Use it when your music plays from another device. Voice prompts can\'t play while the phone is locked.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
+  '<div class="card"><h2>Class mode</h2><ul><li>After you press Start, the class waits for your music. Tap Music started as the first song begins, or tap Listen so the phone hears it. Inside Claude with Spotify connected, the class follows what Spotify is playing, so songs and prompts stay in step even if a song is longer or shorter than listed.</li><li>Tap Mark change during a song each time the chorus, bridge or move change really hits. Those times replace the estimates for that song from then on, and you can adjust them in Edit class.</li><li>Warm-up songs prompt loosening stretches you can do while pedaling easy (shoulder rolls, neck tilts, arm circles, side reaches, twists), and cool-down songs prompt held stretches (neck, triceps, shoulders, chest, forward fold, calves once the pedals stop). The Dim screen keeps a form tip for whatever you\'re doing now.</li><li>Three quick rising notes mean change your arm, band or ab move. Voice says the new move and it shows on screen. The app places verse, chorus and bridge at the usual points in a song, so set exact times with Timed changes in Edit class if a song is laid out differently.</li><li>A rising chime means gear up, a falling chime means gear down. You hear it when a song starts, and during songs that build or add gears each chorus. Chorus prompts come about once a minute because the app can\'t hear the music, so set exact times with Gear changes in Edit class.</li><li>Voice and Lock-screen beeps start off in every class. Tap Voice to hear each song\'s cue read aloud and a warning 10 seconds before the next one.</li><li>The screen stays on while the timer runs, where the browser allows it. Tap Dim to black out the screen but keep the clock, beeps and voice going. With Flash on (the default), the whole screen lights up at every change, dimmed or not, so you can see it without hearing it: orange for gear up, teal for gear down, gold for a new arm, band or ab move, blue for the 10-second warning and white for a new song. Tap anywhere to brighten it.</li><li>Lock-screen beeps play every gear beep as an audio track, so you still hear them with the phone locked, and the current song and cue show on the lock screen. Phones let only one app play audio at a time, so this pauses music on the same phone. Use it when your music plays from another device. Voice prompts can\'t play while the phone is locked.</li><li>If the phone does sleep, the timer catches up to the right song when you come back.</li></ul></div>'+
   '<div class="card"><h2>Before you ride</h2><p>Song lengths marked ≈ are estimates, so check them in Spotify. Many tracks are explicit. Use clean versions if your class needs them. Spotify only lets me put playlists together in its own order, so drag songs into the order shown for each class.</p></div>'+nav("tips");
   window.scrollTo(0,0);
 }
