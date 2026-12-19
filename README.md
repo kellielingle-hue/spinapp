@@ -12,6 +12,7 @@ Spin class coach: a phone-sized web app for indoor cycling classes.
 - The current change shows in large text under the time until the next one
 - Form tips on the Dim screen for the current exercise
 - On-bike stretches prompted during warm-up and cool-down songs
+- Built-in classes balance seated and standing riding (standing choruses, alternating sprints, standing climbs)
 - Song lengths taken from Spotify's catalog where available
 - Dim: blacks out the screen during class while the clock, beeps and voice keep going
 - Waits for the music: the class starts when you tap Music started, when the microphone hears the music, or, inside Claude with Spotify connected, when a class song starts playing
